@@ -96,7 +96,7 @@ export class ToolAgent {
 
     for (const level of ToolLevel) {
       const filtered = tools.filter((t) => {
-        if (t.inheritLevel ?? true) return t.toolLevel === level;
+        if (!(t.inheritLevel ?? true)) return t.toolLevel === level;
         return ToolLevel.indexOf(t.toolLevel) <= ToolLevel.indexOf(level);
       });
       this.#tools.set(level, new Map(filtered.map(toEntry)));
