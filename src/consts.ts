@@ -5,7 +5,7 @@ export const PROXY_NAME = e('PROXY_NAME');
 
 export const DATA_DIR = '.data';
 
-export const CODES_API_URL = e('CODES_YAR_API');
+export const CODES_YAR_API = e('CODES_YAR_API');
 
 /** Models to answer with, in order of preference; later ones are fallbacks when an earlier one fails. */
 export const LLM_MODELS = (e('LLM_MODEL') || 'openrouter/free')
