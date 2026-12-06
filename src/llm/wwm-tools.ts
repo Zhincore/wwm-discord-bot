@@ -865,6 +865,7 @@ export function createWwmTools(wwm: WwmService): Tool[] {
             name: p.name,
             uid: p.uid,
             level: p.level,
+            guild: p.guild_name,
             distance_m: Math.round(p.distance),
           })),
           as_of: formatTime(Date.now() / 1000),

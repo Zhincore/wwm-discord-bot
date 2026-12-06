@@ -81,7 +81,6 @@ export class GuildwarMatchNotifier extends BaseNotificationsNotifier<'guildwar_m
 
     for (const guild of guilds) {
       await guild.channel.send({
-        flags: ['IsComponentsV2'],
         content: content + `\n` + (guild.pingRole ? guild.pingRole : ''),
         embeds: [embed],
       });

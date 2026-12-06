@@ -53,7 +53,6 @@ export class PlayerLeftNotifier extends BaseNotificationsNotifier<'player_left'>
 
     for (const guild of guilds) {
       await guild.channel.send({
-        flags: ['IsComponentsV2'],
         content:
           `## A player left our guild base\n` +
           (guild.pingRole ? guild.pingRole : ''),

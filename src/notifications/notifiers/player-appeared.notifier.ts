@@ -24,7 +24,7 @@ export class PlayerAppearedNotifier extends BaseNotificationsNotifier<'player_ap
     event: WwmEvent<'player_appeared'>,
     guilds: GuildSetting[],
   ): Promise<void> {
-    if (!event.name) return;
+    if (!event.name || event.initial) return;
 
     const embed = new EmbedBuilder()
       .setColor('Purple')
@@ -43,7 +43,6 @@ export class PlayerAppearedNotifier extends BaseNotificationsNotifier<'player_ap
 
     for (const guild of guilds) {
       await guild.channel.send({
-        flags: ['IsComponentsV2'],
         content:
           `## A player appeared in our guild base\n` +
           (guild.pingRole ? guild.pingRole : ''),

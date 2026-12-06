@@ -38,7 +38,6 @@ export class GuildwarOpponentNotifier extends BaseNotificationsNotifier<'guildwa
 
     for (const guild of guilds) {
       await guild.channel.send({
-        flags: ['IsComponentsV2'],
         content:
           `## Opponent for next Guild War League has been selected\n` +
           (guild.pingRole ? guild.pingRole : ''),

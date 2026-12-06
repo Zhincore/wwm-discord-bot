@@ -52,20 +52,21 @@ export abstract class BaseNotificationsNotifier<
     if (!guilds.length) return;
 
     const fetchedGuilds = await Promise.all(
-      guilds
-        .map(async (g) => {
-          const channel = await this.channels.fetch(g.channel);
-          if (channel?.type !== ChannelType.GuildText) return;
+      guilds.map(async (g) => {
+        const channel = await this.channels.fetch(g.channel);
+        if (channel?.type !== ChannelType.GuildText) return;
 
-          const pingRole =
-            g.pingRole && (await channel.guild.roles.fetch(g.pingRole));
+        const pingRole =
+          g.pingRole && (await channel.guild.roles.fetch(g.pingRole));
 
-          return { ...g, channel, pingRole };
-        })
-        .filter((v) => v),
+        return { ...g, channel, pingRole };
+      }),
     );
 
-    this.onEvent(event as WwmEvent<E>, fetchedGuilds as GuildSetting[]);
+    return this.onEvent(
+      event as WwmEvent<E>,
+      fetchedGuilds.filter((g) => g) as GuildSetting[],
+    );
   }
 
   protected abstract onEvent(

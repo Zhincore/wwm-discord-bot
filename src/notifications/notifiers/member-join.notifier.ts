@@ -49,7 +49,6 @@ export class MemberJoinNotifier extends BaseNotificationsNotifier<'guild_member_
 
     for (const guild of guilds) {
       await guild.channel.send({
-        flags: ['IsComponentsV2'],
         content:
           `## New member has joined the guild!\n` +
           (guild.pingRole ? guild.pingRole : ''),
