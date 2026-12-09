@@ -22,4 +22,4 @@ export const NOTIFIERS = {
 export const NotificationKind = Object.keys(NOTIFIERS);
 export type NotificationKind = (typeof NotificationKind)[number];
 
-export default [ChatNotifier, MemberJoinNotifier, MemberLeftNotifier];
+export default Object.values(NOTIFIERS);
