@@ -12,6 +12,7 @@ import type {
   GuildWarParts,
   NoGuild,
   PlayerInclude,
+  Status,
 } from './proxy/wwm-api';
 import {
   WwmEvents,
@@ -26,6 +27,7 @@ const WWM_API_TOKEN = process.env['WWM_API_TOKEN']?.trim() || '';
 const EVENTS = [
   'bridge_connected',
   'bridge_disconnected',
+  'enter_game',
   'chat',
   'guild_log',
   'guild_event_soon',
@@ -39,6 +41,10 @@ const EVENTS = [
 ] satisfies [AllWwmEventName, ...AllWwmEventName[]];
 
 export type WwmEventName = (typeof EVENTS)[number];
+
+export interface WwmStatus extends Status {
+  last_update: Date;
+}
 
 @Injectable()
 export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -54,6 +60,20 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
       own_guild: ['false'],
     },
   );
+  readonly #statusListeners = new Set<(status?: WwmStatus) => void>();
+
+  private lastStatus?: WwmStatus;
+
+  constructor() {
+    const updateStatus = this.updateStatus.bind(this);
+    this.on('bridge_connected', updateStatus);
+    this.on('bridge_disconnected', updateStatus);
+    this.on('enter_game', updateStatus);
+  }
+
+  get status(): Readonly<WwmStatus> | undefined {
+    return this.lastStatus;
+  }
 
   onApplicationBootstrap() {
     if (WWM_API) this.#events.start();
@@ -61,6 +81,11 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
 
   onModuleDestroy() {
     return this.#events.stop();
+  }
+
+  onStatusChange(listener: (status?: WwmStatus) => void) {
+    this.#statusListeners.add(listener);
+    return () => this.#statusListeners.delete(listener);
   }
 
   /** Subscribe to one game event type; returns the unsubscribe function. */
@@ -75,6 +100,24 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
   private get fetch(): WwmProxy['fetch'] | undefined {
     if (!WWM_API) return;
     return this.#wwm.fetch.bind(this.#wwm);
+  }
+
+  public async updateStatus() {
+    try {
+      const result = await this.fetch?.('GET /status', {});
+      if (result) {
+        this.lastStatus = { ...result, last_update: new Date() };
+        return;
+      }
+    } catch {}
+
+    this.lastStatus = undefined;
+
+    for (const listener of this.#statusListeners) {
+      try {
+        listener(this.lastStatus);
+      } catch {}
+    }
   }
 
   /** Player card; `include` adds the optional groups. */
