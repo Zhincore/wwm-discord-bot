@@ -69,6 +69,7 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
     this.on('bridge_connected', updateStatus);
     this.on('bridge_disconnected', updateStatus);
     this.on('enter_game', updateStatus);
+    this.#events.onStatusUpdate = updateStatus;
   }
 
   get status(): Readonly<WwmStatus> | undefined {

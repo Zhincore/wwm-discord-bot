@@ -35,6 +35,8 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
   #running?: Promise<void>;
   #lastId?: string;
 
+  public onStatusUpdate?: (connected: boolean) => void;
+
   constructor(
     private readonly baseUrl: string,
     private readonly token?: string,
@@ -89,6 +91,8 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
   async #run(url: string, signal: AbortSignal) {
     let attempts = 0;
 
+    this.onStatusUpdate?.(false);
+
     while (!signal.aborted) {
       try {
         const stream = events<BridgeEvent>(url, {
@@ -98,6 +102,7 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
           onInvalid: (data) =>
             this.logger.warn(`Skipped malformed event: ${data.slice(0, 200)}`),
         });
+        this.onStatusUpdate?.(true);
         for await (const event of stream) {
           attempts = 0;
           this.#lastId = String(event.seq);
@@ -111,6 +116,8 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
           return;
         }
         this.logger.warn(`Event stream lost: ${String(error)}`);
+      } finally {
+        this.onStatusUpdate?.(false);
       }
 
       // Exponential backoff with equal jitter: delay in [exp/2, exp]

@@ -77,7 +77,7 @@ export class LLMService {
   #removeWhitelist;
 
   constructor(
-    wwm: WwmService,
+    private readonly wwm: WwmService,
     db: DatabaseService,
     @Optional()
     @Inject(ASKER_RESOLVER)
@@ -146,8 +146,16 @@ export class LLMService {
       );
       const timeout = AbortSignal.timeout(TIMEOUT);
 
+      let toolStatus = 'You are currently in-game.';
+      const s = this.wwm.status;
+      if (!s?.bridge || !s.game_running) {
+        toolStatus = 'You are currently not connected to the game.';
+      } else if (s.offline) {
+        toolStatus = `You are currently "asleep" and your game is off (offline hours: ${s.offline_hours}).`;
+      }
+
       const answer = await this.#agent.run(turn.content, {
-        instructions: getInstructions(),
+        instructions: getInstructions(toolStatus),
         history: [...history, note],
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         toolLevel,
