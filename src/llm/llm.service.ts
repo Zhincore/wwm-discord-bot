@@ -45,7 +45,7 @@ const STATIC_TOOLS = [
   defineTool({
     name: 'format_number',
     description:
-      'Formats number for better readability (e.g. 10 000), use this when writing long numbers.',
+      'Formats number for better readability (e.g. "10 000"), use this when writing long numbers.',
     toolLevel: 'BASIC',
     schema: z.object({
       number: z.number().nonoptional().describe('The number to format'),

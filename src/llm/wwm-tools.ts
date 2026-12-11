@@ -310,7 +310,7 @@ export function createWwmTools(wwm: WwmService): Tool[] {
     );
     if ('club' in data) throw new Error('The bot is not in a guild.');
     return {
-      ...shape(data, !!guild),
+      ...shape(data, !guild),
       as_of: formatTime(data.updated),
     };
   }
