@@ -1,10 +1,10 @@
 import { GUILD_NAME, PROXY_NAME } from '#consts.ts';
 
-const ADITIONAL_CONTEXT = await import('#/../llm-context.md', {
-  with: { type: 'text' },
-})
-  .then((m) => m.default)
-  .catch(() => null);
+const ADITIONAL_CONTEXT = await Bun.file('llm-context.md')
+  .text()
+  .catch(() => {
+    console.log('WARN: llm-context.md not loaded.');
+  });
 
 export const FINAL_TURN_NOTICE =
   'Tools are no longer available. Do not request or write any tool call. ' +
