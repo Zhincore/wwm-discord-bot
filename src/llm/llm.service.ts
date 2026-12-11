@@ -146,12 +146,12 @@ export class LLMService {
       );
       const timeout = AbortSignal.timeout(TIMEOUT);
 
-      let toolStatus = 'You are currently in-game.';
+      let toolStatus = 'You are currently NOT connected to the game.';
       const s = this.wwm.status;
-      if (!s?.bridge || !s.game_running) {
-        toolStatus = 'You are currently not connected to the game.';
-      } else if (s.offline) {
+      if (s?.offline) {
         toolStatus = `You are currently "asleep" and your game is off (offline hours: ${s.offline_hours}).`;
+      } else if (s?.bridge && s.game_running) {
+        toolStatus = 'You are currently in-game.';
       }
 
       const answer = await this.#agent.run(turn.content, {
