@@ -45,9 +45,13 @@ export class MemberJoinNotifier extends BaseNotificationsNotifier<'guild_member_
       field(
         'Region',
         event.player?.region,
-        (r) => `${getFlagEmoji(r)} ${regionName.of(r) || r}`,
+        (r) => `${getFlagEmoji(r)} ${t(() => regionName.of(r)) || r || '-'}`,
       ),
-      field('Language', event.player?.language, (l) => languageName.of(l) || l),
+      field(
+        'Language',
+        event.player?.language,
+        (l) => t(() => languageName.of(l)) || l || '-',
+      ),
     ].filter((v) => v);
 
     const embed = new EmbedBuilder()
@@ -78,4 +82,12 @@ function getFlagEmoji(countryCode: string) {
   );
 
   return String.fromCodePoint(...codePoints);
+}
+
+function t<T>(f: () => T) {
+  try {
+    return f();
+  } catch (error) {
+    console.error(error);
+  }
 }

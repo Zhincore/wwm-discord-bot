@@ -12,7 +12,7 @@ export class GuildLogNotifier extends BaseNotificationsNotifier<'guild_log'> {
     guilds: GuildSetting[],
   ) {
     for (const { channel } of guilds) {
-      await channel.send(`-# **${event.title}**\n# ${event.text}`);
+      await channel.send(`-# **${event.title}**\n${event.text}`);
     }
   }
 }
