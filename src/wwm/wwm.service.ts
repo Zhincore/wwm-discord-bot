@@ -66,9 +66,7 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
 
   constructor() {
     const updateStatus = this.updateStatus.bind(this);
-    this.on('bridge_connected', updateStatus);
-    this.on('bridge_disconnected', updateStatus);
-    this.on('enter_game', updateStatus);
+    this.onAny(updateStatus);
     this.#events.onStatusUpdate = updateStatus;
   }
 
@@ -104,15 +102,16 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   public async updateStatus() {
+    let success = false;
     try {
       const result = await this.fetch?.('GET /status', {});
       if (result) {
         this.lastStatus = { ...result, last_update: new Date() };
-        return;
+        success = true;
       }
     } catch {}
 
-    this.lastStatus = undefined;
+    if (!success) this.lastStatus = undefined;
 
     for (const listener of this.#statusListeners) {
       try {

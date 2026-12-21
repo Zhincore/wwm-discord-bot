@@ -1,10 +1,6 @@
 import { Inject } from '@nestjs/common';
-import { EmbedBuilder } from 'discord.js';
 
-import {
-  DEFAULT_AVATAR,
-  GameDataService,
-} from '#game-data/game-data.service.ts';
+import { ProfileRenderService } from '#profile/render.service.ts';
 
 import {
   BaseNotificationsNotifier,
@@ -14,7 +10,7 @@ import {
 
 export class PlayerAppearedNotifier extends BaseNotificationsNotifier<'player_appeared'> {
   @Inject()
-  private readonly gameData: GameDataService;
+  private readonly profiles: ProfileRenderService;
 
   public override getKind(): 'player_appeared' {
     return 'player_appeared';
@@ -26,20 +22,9 @@ export class PlayerAppearedNotifier extends BaseNotificationsNotifier<'player_ap
   ): Promise<void> {
     if (!event.name || event.initial) return;
 
-    const embed = new EmbedBuilder()
-      .setColor('Purple')
-      .setTitle(`${event.name}  [lvl. ${event.level ?? '??'}]`)
-      .setFields({
-        name: 'Guild',
-        value: event.guild_name || '-',
-        inline: true,
-      });
-
-    const avatar = this.gameData.get(
-      'avatar',
-      event.player?.avatar_image_id || DEFAULT_AVATAR,
-    );
-    if (avatar?.pic_url) embed.setThumbnail(avatar.pic_url);
+    const embed = this.profiles
+      .embedProfile(event.player || event)
+      .setColor('Purple');
 
     for (const guild of guilds) {
       await guild.channel.send({

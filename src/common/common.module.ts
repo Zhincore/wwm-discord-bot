@@ -9,7 +9,7 @@ import { DiscordService } from './discord.service.js';
 @Global()
 @Module({
   providers: [DatabaseService.forRoot(), KvStore, DiscordService],
-  exports: [DatabaseService, KvStore],
+  exports: [DatabaseService, KvStore, DiscordService],
   imports: [WwmModule],
 })
 export class CommonModule {}

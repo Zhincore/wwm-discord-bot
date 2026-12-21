@@ -1,5 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Client, type PresenceStatusData } from 'discord.js';
+import {
+  ApplicationCommand,
+  ApplicationCommandType,
+  Client,
+  Guild,
+  type ChatInputApplicationCommandData,
+  type PresenceStatusData,
+} from 'discord.js';
 
 import { WwmService } from '#wwm/wwm.service.ts';
 
@@ -22,6 +29,31 @@ export class DiscordService {
     });
 
     this.wwm.onStatusChange(updateStatus);
+  }
+
+  public async getOwnCommands(guild: Guild): Promise<ApplicationCommand[]>;
+  public async getOwnCommands(
+    guild: Guild,
+    name: string,
+  ): Promise<[ApplicationCommand]>;
+  public async getOwnCommands(
+    guild: Guild,
+    name?: string,
+  ): Promise<ApplicationCommand[]> {
+    const globalCommands = await this.client.application!.commands.fetch();
+    const guildCommands = await guild.commands.fetch();
+
+    const allAvailableCommands = globalCommands
+      .concat(guildCommands)
+      .values()
+      .filter(
+        (c) =>
+          c.applicationId == this.client.application!.id &&
+          c.type == ApplicationCommandType.ChatInput &&
+          (!name || c.name == name),
+      )
+      .toArray();
+    return allAvailableCommands;
   }
 
   private updateStatus() {

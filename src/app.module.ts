@@ -10,8 +10,9 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { CodesModule } from './codes/codes.module.js';
 import { CommonModule } from './common/common.module.js';
-import { GameProfileModule } from './game-profile/game-profile.module.js';
+// import { GameProfileModule } from './_oauth_game-profile/game-profile.module.js';
 import { WwmModule } from './wwm/wwm.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 
 const devGuild = process.env['DISCORD_DEVELOPMENT_GUILD_ID']?.trim();
 
@@ -35,6 +36,7 @@ const devGuild = process.env['DISCORD_DEVELOPMENT_GUILD_ID']?.trim();
     WwmModule,
     ...(process.env['OPENROUTER_API_KEY'] ? [LLMModule] : []),
     NotificationsModule,
+    ProfileModule,
   ],
   controllers: [AppController],
   providers: [AppService],

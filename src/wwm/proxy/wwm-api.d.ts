@@ -311,6 +311,7 @@ export interface GuildSearchResult {
 /** The bot's character is not in a guild. */
 export interface NoGuild {
   club: false;
+  club_id?: never;
 }
 
 export interface GuildParts {
@@ -376,10 +377,13 @@ export interface GuildMember {
   online: boolean;
   login_ts?: Timestamp;
   logout_ts?: Timestamp;
-  /** contribution, total and this week */
+  /** guild funds contributed, all-time */
   fund?: number;
+  /** guild funds contributed this week */
   week_fund?: number;
+  /** activity points this week ("Week Activity Point"; resets weekly) */
   liveness?: number;
+  /** activity points, all-time */
   total_liveness?: number;
 }
 
@@ -440,7 +444,9 @@ export type GuildLogKind =
   | 'layout_applied'
   | 'layout_cleared'
   | 'skyward_bond_record'
-  | 'competition_first_place';
+  | 'competition_first_place'
+  | 'fortune_tree_bounty'
+  | 'fortune_tree_distributed';
 
 export interface GuildLogEntry {
   /** log category: 1 Members, 2 Promotion, 3 Construction, 4 Events, 5 Guild War, 6 Fun Competition */
@@ -451,7 +457,8 @@ export interface GuildLogEntry {
   /** players named in the entry, in the order of the text: the actor first, then the target */
   players: PlayerRef[];
   ts: Timestamp;
-  /** raw parameters: player ids followed by their hostnum, names, numbers, [weekday, h, m] arrays */
+  /** raw parameters: player ids followed by their hostnum, names, numbers, [weekday, h, m] arrays, and
+   *  player groups `{ players: { pid, name, hostnum }[] }` (newer events) */
   params: unknown[];
   /** category label, e.g. "[Members]" */
   title: string;
@@ -941,7 +948,18 @@ export type BridgeEventBody =
   | { ev: 'os_click_skipped'; window: string }
   | { ev: 'autologin'; phase: 'authed' }
   | { ev: 'autologin'; phase: 'confirm'; tag: string }
-  | { ev: 'autologin'; phase: 'failed'; reason: string }
+  /** `retry`: attempt number of the login that starts over in `retry_in` s; absent when it does not retry */
+  | {
+      ev: 'autologin';
+      phase: 'failed';
+      reason: string;
+      retry?: number;
+      retry_in?: number;
+    }
+  /** retries used up: the game is closed (the container restart policy relaunches it) */
+  | { ev: 'autologin'; phase: 'reboot'; reason: string }
+  /** someone else is logged into the account: the bot logs in again in `relogin_in` s */
+  | { ev: 'autologin'; phase: 'yielded'; relogin_in: number }
   /** offline hours began: logged out (`logout` = was in the world) and stays at the login screen */
   | { ev: 'autologin'; phase: 'offline'; logout: boolean }
   /** offline hours ended: logging in again */
@@ -1036,6 +1054,14 @@ export interface ChatEvent {
   text_plain?: string;
   /** e.g. "msg_normal", "msg_system", "msg_artwork_card"; absent for plain messages */
   msg_type?: string;
+  /** present when the message replies to (quotes) another one */
+  reply_to?: {
+    msg_id: string;
+    sender_id?: string;
+    sender_name?: string;
+    text?: string;
+    text_plain?: string;
+  };
 }
 
 export type GuildEvent =

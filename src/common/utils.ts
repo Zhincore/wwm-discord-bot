@@ -83,3 +83,21 @@ export async function onceReady(client: Client) {
 export function cap<T extends string>(str: T): Capitalize<T> {
   return (str.slice(0, 1) + str.slice(1)) as Capitalize<T>;
 }
+
+/** Return inline field JSON */
+export const field = <T>(
+  name: string,
+  v: T | undefined | null,
+  f: (v: T) => string = (v) => `${v}`,
+) => (v ? { name, value: f(v), inline: true } : undefined);
+
+/** Return unicode for flag emoji of given two-letter country code */
+export function getFlagEmoji(countryCode: string) {
+  if (!/^[a-zA-Z]{2}$/.test(countryCode)) return '';
+
+  const codePoints = [...countryCode.toUpperCase()].map(
+    (char) => 0x1f1e6 + char.charCodeAt(0) - 65, // 0x1F1E6 is '🇦' (127462), 'A' is 65
+  );
+
+  return String.fromCodePoint(...codePoints);
+}
