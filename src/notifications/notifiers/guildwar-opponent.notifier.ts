@@ -1,4 +1,7 @@
+import { Inject } from '@nestjs/common';
 import { EmbedBuilder } from 'discord.js';
+
+import { WwmService } from '#wwm/wwm.service.ts';
 
 import {
   BaseNotificationsNotifier,
@@ -6,7 +9,12 @@ import {
   type WwmEvent,
 } from './base';
 
+const MIN_ACTIVE_POINTS = 3000;
+
 export class GuildwarOpponentNotifier extends BaseNotificationsNotifier<'guildwar_opponent'> {
+  @Inject()
+  private readonly wwm: WwmService;
+
   public override getKind(): 'guildwar_opponent' {
     return 'guildwar_opponent';
   }
@@ -17,11 +25,19 @@ export class GuildwarOpponentNotifier extends BaseNotificationsNotifier<'guildwa
   ): Promise<void> {
     if (!event.name) return;
 
+    const guild = await this.wwm.fetchGuildPart('members', event.club_id);
+    if (!guild?.club_id) return;
+
+    const activeMembers = Object.values(guild.members).filter(
+      (m) => (m.liveness ?? 0) > MIN_ACTIVE_POINTS,
+    );
+
     const fields = {
       Level: event.level,
       Rank: event.rank,
       Score: event.score?.toLocaleString(),
       Wins: event.win_count,
+      'Active Members': activeMembers.toLocaleString(),
     };
 
     const embed = new EmbedBuilder()
