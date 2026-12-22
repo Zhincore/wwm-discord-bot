@@ -29,14 +29,14 @@ export class ProfileRenderService {
 
     const fields = [
       field("Mastery", player.mastery, (m) => mastery(m)),
+      field("Guild", withGuild && player.guild?.name),
+      field("Platform", platform),
+      field("Language", player.language, (l) => t(() => languageName.of(l)) || l || "-"),
       field(
         "Region",
         player.region,
         (r) => `${getFlagEmoji(r)} ${t(() => regionName.of(r)) || r || "-"}`,
       ),
-      field("Language", player.language, (l) => t(() => languageName.of(l)) || l || "-"),
-      field("Platform", platform),
-      field("Guild", withGuild && player.guild?.name),
     ].filter((v) => v);
 
     const embed = new EmbedBuilder()
