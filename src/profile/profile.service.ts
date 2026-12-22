@@ -18,6 +18,7 @@ export class ProfileService {
     db: DatabaseService,
   ) {
     const userId = sql.placeholder("userId");
+    const name = sql.placeholder("name");
     const gameUid = sql.placeholder("gameUid");
 
     this.#getProfile = db.select().from(profiles).where(eq(profiles.userId, userId)).prepare();
@@ -27,8 +28,9 @@ export class ProfileService {
       .values({
         userId,
         gameUid,
+        name,
       })
-      .onConflictDoUpdate({ target: profiles.userId, set: { gameUid } })
+      .onConflictDoUpdate({ target: profiles.userId, set: { gameUid, name } })
       .prepare();
 
     this.#deleteProfile = db.delete(profiles).where(eq(profiles.userId, userId)).prepare();
@@ -44,9 +46,13 @@ export class ProfileService {
 
   async setProfile(userId: Snowflake, gameUid: string) {
     const profile = await this.probeProfile(gameUid);
-    if (!profile?.uid) throw new Error("Profile not found");
+    if (!profile?.uid || !profile.name) throw new Error("Profile not found");
 
-    return !!this.#setProfile.run({ userId, gameUid: profile.uid }).lastInsertRowid;
+    return !!this.#setProfile.run({
+      userId,
+      gameUid: profile.uid,
+      name: profile.name,
+    }).lastInsertRowid;
   }
 
   deleteProfile(userId: Snowflake) {

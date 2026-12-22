@@ -1,7 +1,7 @@
 import { ChannelType, Role, TextChannel } from "discord.js";
 import { ChannelOption, RoleOption, StringOption } from "necord";
 
-import { arrayToChoices } from "#common/utils.ts";
+import { arrayToChoices } from "#common/utils/index.ts";
 
 import { NotificationKind } from "../notifiers";
 

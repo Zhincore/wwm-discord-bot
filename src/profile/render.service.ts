@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { EmbedBuilder } from "discord.js";
 
-import { field, getFlagEmoji } from "#common/utils.ts";
+import { field, getFlagEmoji } from "#common/utils/index.ts";
 import { DEFAULT_AVATAR, GameDataService } from "#game-data/game-data.service.ts";
 import type { PlayerProfile } from "#wwm/proxy/wwm-api.js";
 import { mastery } from "#wwm/utils.ts";
@@ -54,4 +54,5 @@ function t<T>(f: () => T) {
   } catch (error) {
     console.error(error);
   }
+  return;
 }

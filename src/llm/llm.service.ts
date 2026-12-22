@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { OpenRouter } from "@openrouter/sdk";
 import type { Snowflake } from "discord.js";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
@@ -6,6 +6,7 @@ import * as z from "zod";
 
 import { DatabaseService } from "#common/database/database.service.ts";
 import { LLM_MODELS } from "#consts.ts";
+import type { ProfileService } from "#profile/profile.service.ts";
 import { WwmService } from "#wwm/wwm.service.ts";
 
 import { getInstructions } from "./instructions";
@@ -15,9 +16,6 @@ import { defineTool, ToolAgent, ToolLevel, type Turn } from "./utils/tool-agent"
 import { createWwmTools } from "./wwm-tools";
 
 const TIMEOUT = 60_000;
-
-/** Injection token of the optional `AskerResolver` */
-export const ASKER_RESOLVER = Symbol("ASKER_RESOLVER");
 
 /** Finds the game character linked to a Discord user. */
 export interface AskerResolver {
@@ -71,9 +69,7 @@ export class LLMService {
   constructor(
     private readonly wwm: WwmService,
     db: DatabaseService,
-    @Optional()
-    @Inject(ASKER_RESOLVER)
-    private readonly askerResolver?: AskerResolver,
+    private readonly profiles: ProfileService,
   ) {
     this.#agent = new ToolAgent(
       this.#llm,
@@ -121,7 +117,8 @@ export class LLMService {
     if (this.#busy.has(asker.id)) throw new BusyError();
     this.#busy.add(asker.id);
     try {
-      const character = await this.askerResolver?.resolve(asker.id).catch(() => undefined);
+      const c = this.profiles.getProfile(asker.id);
+      const character = c ? { name: c.name, uid: c.gameUid } : c;
       const [note, turn] = formatUserTurn({ name: asker.name, character }, text);
       const timeout = AbortSignal.timeout(TIMEOUT);
 

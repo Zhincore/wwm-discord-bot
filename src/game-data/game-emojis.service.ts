@@ -5,7 +5,7 @@ import { ApplicationEmoji, Client } from "discord.js";
 import { eq, sql } from "drizzle-orm";
 
 import { DatabaseService } from "#common/database/database.service.js";
-import { onceReady } from "#common/utils.js";
+import { onceReady } from "#common/utils/index.js";
 
 import type { WwmMartialArt } from "./game-data.client";
 import { GameDataService } from "./game-data.service";

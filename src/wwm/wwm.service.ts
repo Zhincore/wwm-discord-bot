@@ -4,6 +4,9 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from "@nestjs/common";
+import ms from "ms";
+
+import { MultiparamFetchCache } from "#common/utils/fetch-cache.ts";
 
 import type {
   GuildPart,
@@ -56,6 +59,10 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
     own_guild: ["false"],
   });
   readonly #statusListeners = new Set<(status?: WwmStatus) => void>();
+  readonly #players = new MultiparamFetchCache(
+    (uid: string, include?: PlayerInclude[]) => this.#fetchPlayer(uid, include),
+    { maxSize: 1024, ttl: ms("2h") },
+  );
 
   private lastStatus?: WwmStatus;
 
@@ -116,11 +123,16 @@ export class WwmService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /** Player card; `include` adds the optional groups. */
-  public async fetchPlayer(who: string, include: PlayerInclude[] = []) {
+  async #fetchPlayer(who: string, include: PlayerInclude[] = []) {
     return await this.fetch?.("GET /player/{who}", {
       params: { who },
       query: include.length ? { include: include.join() } : {},
     });
+  }
+
+  /** Player card; `include` adds the optional groups. Cached. */
+  public async fetchPlayer(who: string, include: PlayerInclude[] = []) {
+    return this.#players.get(who, include);
   }
 
   /** Players around the in-game bot, closest first; `radius` in metres. */

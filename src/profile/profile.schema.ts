@@ -5,5 +5,6 @@ import { snowflake } from "#common/database/schema.helpers.js";
 
 export const profiles = sqliteTable("profile", {
   userId: snowflake().primaryKey(),
-  gameUid: t.text(),
+  gameUid: t.text().notNull(),
+  name: t.text().notNull(),
 });

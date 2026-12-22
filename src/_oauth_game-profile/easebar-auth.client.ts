@@ -1,4 +1,4 @@
-import { fetchJSON } from "#common/utils.js";
+import { fetchJSON } from "#common/utils/index.js";
 
 import type { RoleDetails, RoleInfo } from "../game-data/game-profile";
 

@@ -1,4 +1,4 @@
-import { fetchJSON } from "#common/utils.js";
+import { fetchJSON } from "#common/utils/index.js";
 import { CODES_YAR_API } from "#consts.js";
 
 import type { CodesSource } from "./source.js";

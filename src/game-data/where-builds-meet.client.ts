@@ -1,6 +1,6 @@
 import Path from "node:path";
 
-import { fetchJSON } from "#common/utils.js";
+import { fetchJSON } from "#common/utils/index.js";
 
 const LOG_KEY = Path.basename(import.meta.file);
 
