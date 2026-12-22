@@ -6,7 +6,7 @@ import * as z from "zod";
 
 import { DatabaseService } from "#common/database/database.service.ts";
 import { LLM_MODELS } from "#consts.ts";
-import type { ProfileService } from "#profile/profile.service.ts";
+import { ProfileService } from "#profile/profile.service.ts";
 import { WwmService } from "#wwm/wwm.service.ts";
 
 import { getInstructions } from "./instructions";
