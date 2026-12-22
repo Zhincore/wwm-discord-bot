@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module } from "@nestjs/common";
 
-import { GameDataModule } from '#game-data/game-data.module.js';
+import { GameDataModule } from "#game-data/game-data.module.js";
 
-import { GameProfileCommands } from './game-profile.commands.js';
-import { GameProfileController } from './game-profile.controller.js';
-import { GameProfileService } from './game-profile.service.js';
+import { GameProfileCommands } from "./game-profile.commands.js";
+import { GameProfileController } from "./game-profile.controller.js";
+import { GameProfileService } from "./game-profile.service.js";
 
 @Module({
   imports: [GameDataModule],

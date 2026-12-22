@@ -1,14 +1,14 @@
-import type { WwmEventName } from '#wwm/wwm.service.ts';
+import type { WwmEventName } from "#wwm/wwm.service.ts";
 
-import type { BaseNotificationsNotifier } from './base';
-import { ChatNotifier } from './chat.notifier';
-import { GuildLogNotifier } from './guild-log.notifier';
-import { GuildwarMatchNotifier } from './guildwar-match.notifier';
-import { GuildwarOpponentNotifier } from './guildwar-opponent.notifier';
-import { MemberJoinNotifier } from './member-join.notifier';
-import { MemberLeftNotifier } from './member-left.notifier';
-import { PlayerAppearedNotifier } from './player-appeared.notifier';
-import { PlayerLeftNotifier } from './player-left.notifier';
+import type { BaseNotificationsNotifier } from "./base";
+import { ChatNotifier } from "./chat.notifier";
+import { GuildLogNotifier } from "./guild-log.notifier";
+import { GuildwarMatchNotifier } from "./guildwar-match.notifier";
+import { GuildwarOpponentNotifier } from "./guildwar-opponent.notifier";
+import { MemberJoinNotifier } from "./member-join.notifier";
+import { MemberLeftNotifier } from "./member-left.notifier";
+import { PlayerAppearedNotifier } from "./player-appeared.notifier";
+import { PlayerLeftNotifier } from "./player-left.notifier";
 
 export const NOTIFIERS = {
   chat: ChatNotifier,

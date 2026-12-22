@@ -1,38 +1,33 @@
 const t = <T>() => null as T;
 const WWM_DATA_KIND_MAP = {
-  sect: { filename: 'base_school', type: t<WwmSectsData>() },
-  gear: { filename: 'equip', type: t<WwmGearData>() },
-  elegance: { filename: 'fashion_level', type: t<WwmEleganceLevels>() },
-  avatar: { filename: 'head', type: t<WwmAvatarsData>() },
-  martialArt: { filename: 'kongfu', type: t<WwmMartialArtsData>() },
-  banner: { filename: 'name_card_bg', type: t<WwmBannersData>() },
-  mysticSkill: { filename: 'qishu', type: t<WwmMysticSkillsData>() },
-  innerWay: { filename: 'xinfa', type: t<WwmInnerWaysdata>() },
+  sect: { filename: "base_school", type: t<WwmSectsData>() },
+  gear: { filename: "equip", type: t<WwmGearData>() },
+  elegance: { filename: "fashion_level", type: t<WwmEleganceLevels>() },
+  avatar: { filename: "head", type: t<WwmAvatarsData>() },
+  martialArt: { filename: "kongfu", type: t<WwmMartialArtsData>() },
+  banner: { filename: "name_card_bg", type: t<WwmBannersData>() },
+  mysticSkill: { filename: "qishu", type: t<WwmMysticSkillsData>() },
+  innerWay: { filename: "xinfa", type: t<WwmInnerWaysdata>() },
 } as const;
 type WwmDataKinds = typeof WWM_DATA_KIND_MAP;
 export const WWM_DATA_KINDS = Object.keys(WWM_DATA_KIND_MAP);
 export type WwmDataKind = keyof WwmDataKinds;
 export type WwmDataKindTypes = {
-  [K in WwmDataKind]: Item<WwmDataKinds[K]['type']>;
+  [K in WwmDataKind]: Item<WwmDataKinds[K]["type"]>;
 };
 
-type Item<T> = T extends (infer P)[]
-  ? P
-  : T extends Record<string, infer P>
-    ? P
-    : never;
+type Item<T> = T extends (infer P)[] ? P : T extends Record<string, infer P> ? P : never;
 
 export async function fetchGameData<K extends WwmDataKind>(
   kind: K,
-): Promise<WwmDataKinds[K]['type']> {
+): Promise<WwmDataKinds[K]["type"]> {
   const n = WWM_DATA_KIND_MAP[kind].filename;
   const response = await fetch(
     `https://www.wherewindsmeetgame.com/pc/qt/20251203102905/data/${n}/${n}.txt`,
   );
-  if (!response.ok)
-    throw new Error(`Failed to fetch ${kind} data: ${response.statusText}`);
+  if (!response.ok) throw new Error(`Failed to fetch ${kind} data: ${response.statusText}`);
 
-  return JSON.parse(decodeGameData(await response.bytes()).toString('utf-8'));
+  return JSON.parse(decodeGameData(await response.bytes()).toString("utf-8"));
 }
 
 const CHUNK = 100;
@@ -57,10 +52,7 @@ function decodeGameData(bytes: Uint8Array): Buffer {
   }
   if (len % CHUNK !== 0) j--;
 
-  return Buffer.from(
-    Buffer.from(out.buffer, 0, j).toString('latin1'),
-    'base64',
-  );
+  return Buffer.from(Buffer.from(out.buffer, 0, j).toString("latin1"), "base64");
 }
 
 /** base_school */
@@ -75,7 +67,7 @@ export interface WwmSect {
 type WwmGearData = Record<string, WwmGear>;
 export interface WwmGear {
   id: number;
-  name: '';
+  name: "";
   icon_url: string;
   long_icon_url: string;
   star: number;
@@ -106,7 +98,7 @@ export interface WwmMartialArt {
   pic_url: string;
   /** Path icon */
   liupai_pic_url?: string;
-  liupai_name: '';
+  liupai_name: "";
   is_post: 0 | 1;
 }
 
@@ -114,7 +106,7 @@ export interface WwmMartialArt {
 type WwmBannersData = Record<string, WwmBanner>;
 export interface WwmBanner {
   id: number;
-  name: '';
+  name: "";
   pic_url: string;
 }
 
@@ -138,5 +130,5 @@ export interface WwmInnerWay {
   /** horizontal path icon */
   liupai_pic_big_url: string;
   is_post?: 0 | 1;
-  type_name: '';
+  type_name: "";
 }

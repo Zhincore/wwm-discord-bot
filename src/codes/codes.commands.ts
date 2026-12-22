@@ -1,25 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from "@nestjs/common";
 import {
   type GuildBasedChannel,
   GuildChannel,
   InteractionContextType,
   PermissionFlagsBits,
   Role,
-} from 'discord.js';
-import {
-  Context,
-  Options,
-  SlashCommand,
-  Subcommand,
-  type SlashCommandContext,
-} from 'necord';
+} from "discord.js";
+import { Context, Options, SlashCommand, Subcommand, type SlashCommandContext } from "necord";
 
-import { CodesService } from './codes.service.js';
-import { EnableCodesDto } from './dto/enable-codes.dto.js';
+import { CodesService } from "./codes.service.js";
+import { EnableCodesDto } from "./dto/enable-codes.dto.js";
 
 @SlashCommand({
-  name: 'codes',
-  description: 'Exchange codes notifications',
+  name: "codes",
+  description: "Exchange codes notifications",
   contexts: [InteractionContextType.Guild],
   defaultMemberPermissions: [PermissionFlagsBits.Administrator],
 })
@@ -27,19 +21,16 @@ import { EnableCodesDto } from './dto/enable-codes.dto.js';
 export class CodesCommands {
   constructor(private readonly service: CodesService) {}
 
-  private renderSettings(
-    channel: GuildChannel | GuildBasedChannel | null,
-    role?: Role | null,
-  ) {
-    const channelName = channel ?? '*<nonexistant>*';
-    let roleName = role?.name || 'no';
+  private renderSettings(channel: GuildChannel | GuildBasedChannel | null, role?: Role | null) {
+    const channelName = channel ?? "*<nonexistant>*";
+    let roleName = role?.name || "no";
 
     return `New codes notifications will be sent to ${channelName} with ${roleName} role pinged.`;
   }
 
   @Subcommand({
-    name: 'enable',
-    description: 'Enable or change exchange codes notifications',
+    name: "enable",
+    description: "Enable or change exchange codes notifications",
   })
   public enable(
     @Context() [interaction]: SlashCommandContext,
@@ -48,7 +39,7 @@ export class CodesCommands {
     if (!interaction.inGuild()) {
       return interaction.reply({
         content: `This is a guild-only command.`,
-        flags: ['Ephemeral'],
+        flags: ["Ephemeral"],
       });
     }
 
@@ -56,19 +47,19 @@ export class CodesCommands {
 
     return interaction.reply({
       content: this.renderSettings(channel, role),
-      flags: ['Ephemeral'],
+      flags: ["Ephemeral"],
     });
   }
 
   @Subcommand({
-    name: 'disable',
-    description: 'Disable exchange codes notifications',
+    name: "disable",
+    description: "Disable exchange codes notifications",
   })
   public disable(@Context() [interaction]: SlashCommandContext) {
     if (!interaction.inGuild()) {
       return interaction.reply({
         content: `This is a guild-only command.`,
-        flags: ['Ephemeral'],
+        flags: ["Ephemeral"],
       });
     }
 
@@ -76,27 +67,27 @@ export class CodesCommands {
 
     return interaction.reply({
       content: `New codes notifications disabled.`,
-      flags: ['Ephemeral'],
+      flags: ["Ephemeral"],
     });
   }
 
   @Subcommand({
-    name: 'view',
-    description: 'View the current exchange codes notification settings',
+    name: "view",
+    description: "View the current exchange codes notification settings",
   })
   public async view(@Context() [interaction]: SlashCommandContext) {
     if (!interaction.inGuild()) {
       return interaction.reply({
         content: `This is a guild-only command.`,
-        flags: ['Ephemeral'],
+        flags: ["Ephemeral"],
       });
     }
 
     const settings = this.service.getGuildSettings(interaction.guildId);
     if (!settings) {
       return interaction.reply({
-        content: 'Codes notifications are not enabled in this server.',
-        flags: ['Ephemeral'],
+        content: "Codes notifications are not enabled in this server.",
+        flags: ["Ephemeral"],
       });
     }
 
@@ -108,7 +99,7 @@ export class CodesCommands {
 
     return interaction.reply({
       content: this.renderSettings(channel, role),
-      flags: ['Ephemeral'],
+      flags: ["Ephemeral"],
     });
   }
 }

@@ -1,30 +1,30 @@
-import EventEmitter from 'node:events';
+import EventEmitter from "node:events";
 
-import { Injectable } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import type { Snowflake } from 'discord.js';
-import { and, eq, isNull, lt, or, sql } from 'drizzle-orm';
-import Hashids from 'hashids';
-import ms from 'ms';
+import { Injectable } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import type { Snowflake } from "discord.js";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
+import Hashids from "hashids";
+import ms from "ms";
 
-import { DatabaseService } from '#common/database/database.service.js';
-import { FetchCache } from '#common/fetch-cache.js';
 import {
   fetchAuthConfig,
   fetchRoleInfo,
   fetchRoleList,
   getLoginMethods,
   loginRole,
-} from '#game-data/easebar-auth.client.js';
+} from "#_oauth_game-profile/easebar-auth.client.js";
+import { DatabaseService } from "#common/database/database.service.js";
+import { FetchCache } from "#common/fetch-cache.js";
 import type {
   WwmSect,
   WwmBanner,
   WwmEleganceLevel,
   WwmMartialArt,
-} from '#game-data/game-data.client.js';
-import { GameDataService } from '#game-data/game-data.service.js';
+} from "#game-data/game-data.client.js";
+import { GameDataService } from "#game-data/game-data.service.js";
 
-import { gameProfiles } from './game-profile.schema';
+import { gameProfiles } from "./game-profile.schema";
 
 interface GameProfileServiceEvents {
   profileLinked: [nickname: string, linkMessage: Snowflake | null];
@@ -34,9 +34,9 @@ interface GameProfileServiceEvents {
 export class GameProfileService {
   readonly #events = new EventEmitter<GameProfileServiceEvents>();
 
-  #hashids = new Hashids(process.env['SALT']!, 32);
+  #hashids = new Hashids(process.env["SALT"]!, 32);
   #authConfigs = new FetchCache((lang: string) => fetchAuthConfig(lang), {
-    ttl: ms('12h'),
+    ttl: ms("12h"),
   });
 
   #createEmptyProfile;
@@ -50,10 +50,10 @@ export class GameProfileService {
     db: DatabaseService,
     private readonly gameData: GameDataService,
   ) {
-    const id = sql.placeholder('id');
-    const memberId = sql.placeholder('memberId');
-    const token = sql.placeholder('token');
-    const linkMessage = sql.placeholder('linkMessage');
+    const id = sql.placeholder("id");
+    const memberId = sql.placeholder("memberId");
+    const token = sql.placeholder("token");
+    const linkMessage = sql.placeholder("linkMessage");
 
     this.#createEmptyProfile = db
       .insert(gameProfiles)
@@ -104,16 +104,13 @@ export class GameProfileService {
     await this.#deleteOldAttempts.execute();
   }
 
-  public async getLoginMethodsWeb(lang: string = 'en_US') {
+  public async getLoginMethodsWeb(lang: string = "en_US") {
     const { id } = this.#createEmptyProfile.get();
 
     return this.getLoginMethods(this.#hashids.encode(id), lang);
   }
 
-  public async getLoginMethodsDiscord(
-    memberId: Snowflake,
-    lang: string = 'en_US',
-  ) {
+  public async getLoginMethodsDiscord(memberId: Snowflake, lang: string = "en_US") {
     let profile: { id: number } | undefined = this.#getMemberProfile.get({
       memberId,
     });
@@ -124,10 +121,9 @@ export class GameProfileService {
     return this.getLoginMethods(this.#hashids.encode(profile.id), lang);
   }
 
-  private async getLoginMethods(userId: string, lang: string = 'en_US') {
+  private async getLoginMethods(userId: string, lang: string = "en_US") {
     const callbackUrl =
-      process.env['PUBLIC_URL']!.replace(/\/+$/, '') +
-      `/game-profile/${userId}/callback`;
+      process.env["PUBLIC_URL"]!.replace(/\/+$/, "") + `/game-profile/${userId}/callback`;
 
     const config = await this.#authConfigs.get(lang);
     return getLoginMethods(config, callbackUrl);
@@ -141,30 +137,21 @@ export class GameProfileService {
     return fetchRoleList(platform, token);
   }
 
-  public async loginRole(
-    userId: string,
-    platform: string,
-    token: string,
-    roleId: string,
-  ) {
+  public async loginRole(userId: string, platform: string, token: string, roleId: string) {
     const auth = await loginRole(platform, token, roleId);
 
     const { linkMessage } = this.#setProfileToken.get({
       id: this.#hashids.decode(userId)[0],
       token: auth.token,
-    })!;
-    this.#events.emit('profileLinked', auth.nickName, linkMessage);
+    });
+    this.#events.emit("profileLinked", auth.nickName, linkMessage);
 
     return auth.nickName;
   }
 
   private async fetchProfile(memberId: Snowflake) {
     const result = this.#getMemberProfile.get({ memberId });
-    if (
-      !result?.session ||
-      (result.expiresAt && +result.expiresAt < Date.now())
-    )
-      return;
+    if (!result?.session || (result.expiresAt && +result.expiresAt < Date.now())) return;
 
     return fetchRoleInfo(result.session);
   }
@@ -173,17 +160,17 @@ export class GameProfileService {
     const data = await this.fetchProfile(memberId);
     if (!data) return;
 
-    const avatar = this.gameData.get('avatar', +data.roleAvatar);
-    const sect = this.gameData.get('sect', data.school);
-    const banner = this.gameData.get('banner', data.bg);
+    const avatar = this.gameData.get("avatar", +data.roleAvatar);
+    const sect = this.gameData.get("sect", data.school);
+    const banner = this.gameData.get("banner", data.bg);
     const eleganceLevel = this.gameData.getElegance(data.fashionScore);
 
     // const mainMartialArt = this.gameData.get('martialArt', data.kongfuMain);
     // const subMartialArt = this.gameData.get('martialArt', data.kongfuSub);
-    const [mainMartialArt, subMartialArt] = this.gameData.getMultiple(
-      'martialArt',
-      [data.kongfuMain, data.kongfuSub],
-    );
+    const [mainMartialArt, subMartialArt] = this.gameData.getMultiple("martialArt", [
+      data.kongfuMain,
+      data.kongfuSub,
+    ]);
 
     // const mainAffix = this.gameData.get("affix", data.wearEquipsDetailed[])
 

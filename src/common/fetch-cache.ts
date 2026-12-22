@@ -1,4 +1,4 @@
-import { CacheMap } from './cache-map.js';
+import { CacheMap } from "./cache-map.js";
 
 interface FetchCacheOptions {
   /** Max entries; least recently used evicted first. */

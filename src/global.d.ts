@@ -13,22 +13,14 @@ declare global {
   }
 
   interface Array<T> {
-    filter<R = T>(
-      predicate: (value: T, index: number, array: T[]) => value is R,
-    ): R[];
-    filter(
-      predicate: (value: T, index: number, array: T[]) => T,
-    ): NonFalse<T>[];
+    filter<R = T>(predicate: (value: T, index: number, array: T[]) => value is R): R[];
+    filter(predicate: (value: T, index: number, array: T[]) => T): NonFalse<T>[];
 
     includes(searchElement: unknown, fromIndex?: number): searchElement is T;
   }
   interface ReadonlyArray<T> {
-    filter<R = T>(
-      predicate: (value: T, index: number, array: T[]) => value is R,
-    ): R[];
-    filter(
-      predicate: (value: T, index: number, array: T[]) => T,
-    ): NonFalse<T>[];
+    filter<R = T>(predicate: (value: T, index: number, array: T[]) => value is R): R[];
+    filter(predicate: (value: T, index: number, array: T[]) => T): NonFalse<T>[];
 
     includes(searchElement: unknown, fromIndex?: number): searchElement is T;
   }
@@ -47,9 +39,7 @@ declare global {
       thisArg: P,
       ...argArray: ProvidedArgs
     ): (
-      ...args: Parameters<T> extends [...ProvidedArgs, ...infer Rest]
-        ? Rest
-        : Parameters<T>
+      ...args: Parameters<T> extends [...ProvidedArgs, ...infer Rest] ? Rest : Parameters<T>
     ) => ReturnType<T>;
     call<T extends (...args: any[]) => any>(
       this: T,
@@ -64,6 +54,6 @@ declare global {
   }
 }
 
-type NonFalse<T> = Exclude<T, null | undefined | false | 0 | ''>;
+type NonFalse<T> = Exclude<T, null | undefined | false | 0 | "">;
 
 export {};

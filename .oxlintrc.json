@@ -1,9 +1,26 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "promise", "oxc", "import"],
+  "options": { "typeAware": true },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
   "rules": {
     "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error"
+    "typescript/no-floating-promises": "error",
+    "typescript/restrict-template-expressions": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/consistent-return": "off",
+    "typescript/no-unnecessary-template-expression": "off",
+    "typescript/no-unnecessary-type-parameters": "off",
+    "eslint/no-unused-private-class-members": "warn",
+    "no-unused-vars": "warn",
+    "eslint/no-await-in-loop": "off",
+    "typescript/no-extraneous-class": "off"
   },
+  "ignorePatterns": ["*.spec.ts", "**/_*/**"],
   "env": {
     "node": true
   }

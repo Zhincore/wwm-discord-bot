@@ -1,12 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
-import type { Snowflake } from 'discord.js';
-import { eq, sql } from 'drizzle-orm';
+import { Injectable, Logger } from "@nestjs/common";
+import type { Snowflake } from "discord.js";
+import { eq, sql } from "drizzle-orm";
 
-import { DatabaseService } from '#common/database/database.service.js';
-import { KvStore } from '#common/database/kv-store.service.js';
+import { DatabaseService } from "#common/database/database.service.js";
+import { KvStore } from "#common/database/kv-store.service.js";
 
-import { guildCodesTable } from './codes.schema.js';
-import { fetchYarCodes } from './sources/yar.js';
+import { guildCodesTable } from "./codes.schema.js";
+import { fetchYarCodes } from "./sources/yar.js";
 
 @Injectable()
 export class CodesService {
@@ -23,9 +23,9 @@ export class CodesService {
     db: DatabaseService,
     private readonly store: KvStore<{ lastCursor?: string }>,
   ) {
-    const guildId = sql.placeholder('guildId');
-    const channel = sql.placeholder('channel');
-    const role = sql.placeholder('role');
+    const guildId = sql.placeholder("guildId");
+    const channel = sql.placeholder("channel");
+    const role = sql.placeholder("role");
 
     this.#iterateGuilds = db.select().from(guildCodesTable).prepare();
     this.#getGuild = db
@@ -57,16 +57,14 @@ export class CodesService {
   }
 
   async #fetchCodes(): Promise<string[]> {
-    this.logger.debug('Fetching codes...');
-    const lastCursor = this.store.get('lastCursor');
+    this.logger.debug("Fetching codes...");
+    const lastCursor = this.store.get("lastCursor");
 
     const result = await fetchYarCodes(lastCursor);
 
-    this.store.set('lastCursor', result.latestCursor);
+    this.store.set("lastCursor", result.latestCursor);
 
-    this.logger.debug(
-      `Fetching codes done, found ${result.codes.length} new codes.`,
-    );
+    this.logger.debug(`Fetching codes done, found ${result.codes.length} new codes.`);
     return result.codes;
   }
 
@@ -78,11 +76,7 @@ export class CodesService {
     return this.#getGuild.get({ guildId });
   }
 
-  public enableNotifications(
-    guildId: Snowflake,
-    channel: Snowflake,
-    role?: Snowflake,
-  ) {
+  public enableNotifications(guildId: Snowflake, channel: Snowflake, role?: Snowflake) {
     this.#enableCodes.run({ guildId, channel, role });
   }
 

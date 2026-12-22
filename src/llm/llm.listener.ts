@@ -1,22 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { cleanContent, type Message } from 'discord.js';
-import { Context, On, type ContextOf } from 'necord';
+import { Injectable, Logger } from "@nestjs/common";
+import { cleanContent, type Message } from "discord.js";
+import { Context, On, type ContextOf } from "necord";
 
-import { BusyError, LLMService } from './llm.service';
-import { Conversations } from './utils/conversation';
-import { ToolLevel } from './utils/tool-agent';
+import { BusyError, LLMService } from "./llm.service";
+import { Conversations } from "./utils/conversation";
+import { ToolLevel } from "./utils/tool-agent";
 
 const MESSAGE_LIMIT = 2000;
 const TYPING_INTERVAL = 8_000;
 
-const EMPTY_HINT = 'Mention me together with your question.';
+const EMPTY_HINT = "Mention me together with your question.";
 const BUSY_HINT = "I'm still working on your previous question.";
-const ERROR_REPLY = 'Something went wrong, try again later.';
+const ERROR_REPLY = "Something went wrong, try again later.";
 
 /** Shorten `text` to Discord's message limit, preferring a line break. */
 export function fitMessage(text: string, limit = MESSAGE_LIMIT): string {
   if (text.length <= limit) return text;
-  const cut = text.lastIndexOf('\n', limit - 1);
+  const cut = text.lastIndexOf("\n", limit - 1);
   return `${text.slice(0, cut > limit / 2 ? cut : limit - 1).trimEnd()}…`;
 }
 
@@ -28,8 +28,8 @@ export class LLMListener {
 
   constructor(private readonly service: LLMService) {}
 
-  @On('messageCreate')
-  async onMessage(@Context() [message]: ContextOf<'messageCreate'>) {
+  @On("messageCreate")
+  async onMessage(@Context() [message]: ContextOf<"messageCreate">) {
     const botId = message.client.user.id;
     if (message.author.bot || !message.inGuild()) return;
     if (!message.mentions.users.has(botId)) return;
@@ -43,9 +43,7 @@ export class LLMListener {
     });
     if (!maxLevel) return;
 
-    this.#conversations ??= new Conversations<Message>(botId, (m) =>
-      this.#text(m, botId),
-    );
+    this.#conversations ??= new Conversations<Message>(botId, (m) => this.#text(m, botId));
     const conversations = this.#conversations;
 
     const text = this.#text(message, botId);
@@ -85,10 +83,7 @@ export class LLMListener {
   /** Message text without the bot's mention, other mentions as names; the bot's own messages verbatim. */
   #text(message: Message, botId: string): string {
     if (message.author.id === botId) return message.content;
-    const withoutBot = message.content.replace(
-      new RegExp(`<@!?${botId}>`, 'g'),
-      '@Chirpy',
-    );
+    const withoutBot = message.content.replace(new RegExp(`<@!?${botId}>`, "g"), "@Chirpy");
     return cleanContent(withoutBot, message.channel).trim();
   }
 

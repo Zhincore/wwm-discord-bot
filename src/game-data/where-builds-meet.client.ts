@@ -1,19 +1,19 @@
-import Path from 'node:path';
+import Path from "node:path";
 
-import { fetchJSON } from '#common/utils.js';
+import { fetchJSON } from "#common/utils.js";
 
 const LOG_KEY = Path.basename(import.meta.file);
 
 export async function fetchAffixNames() {
   const [affixMap, attunements, gearData] = await Promise.all([
     fetchJSON<AffixMap>(
-      'https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/official/affix-map.json',
+      "https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/official/affix-map.json",
     ),
     fetchJSON<Attunements>(
-      'https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/attunement.json',
+      "https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/attunement.json",
     ),
     fetchJSON<GearData>(
-      'https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/gear.json',
+      "https://github.com/greydust/where-builds-meet/raw/refs/heads/main/data/gear.json",
     ),
   ]);
 
@@ -23,7 +23,7 @@ export async function fetchAffixNames() {
     if (!affix) console.log(`[${LOG_KEY}] Affix not found ${key}`);
     return {
       id: +id,
-      name: affix?.name || '???',
+      name: affix?.name || "???",
     };
   });
 }

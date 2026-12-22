@@ -1,10 +1,10 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module } from "@nestjs/common";
 
-import { WwmModule } from '#wwm/wwm.module.js';
+import { WwmModule } from "#wwm/wwm.module.js";
 
-import { DatabaseService } from './database/database.service.js';
-import { KvStore } from './database/kv-store.service.js';
-import { DiscordService } from './discord.service.js';
+import { DatabaseService } from "./database/database.service.js";
+import { KvStore } from "./database/kv-store.service.js";
+import { DiscordService } from "./discord.service.js";
 
 @Global()
 @Module({

@@ -1,23 +1,19 @@
-import EventEmitter from 'node:events';
+import EventEmitter from "node:events";
 
-import {
-  Injectable,
-  Logger,
-  type OnApplicationBootstrap,
-} from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm';
+import { Injectable, Logger, type OnApplicationBootstrap } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 
-import { DatabaseService } from '#common/database/database.service.js';
+import { DatabaseService } from "#common/database/database.service.js";
 
 import {
   fetchGameData,
   WWM_DATA_KINDS,
   type WwmDataKindTypes,
   type WwmEleganceLevel,
-} from './game-data.client';
-import { gameData } from './game-data.schema';
-import { fetchAffixNames } from './where-builds-meet.client';
+} from "./game-data.client";
+import { gameData } from "./game-data.schema";
+import { fetchAffixNames } from "./where-builds-meet.client";
 
 type DataKinds = WwmDataKindTypes & { affix: { id: number; name: string } };
 type DataKind = keyof DataKinds;
@@ -39,9 +35,9 @@ export class GameDataService implements OnApplicationBootstrap {
   #getElegance;
 
   constructor(private readonly db: DatabaseService) {
-    const kind = sql.placeholder('kind');
-    const id = sql.placeholder('id');
-    const elegance = sql.placeholder('elegance');
+    const kind = sql.placeholder("kind");
+    const id = sql.placeholder("id");
+    const elegance = sql.placeholder("elegance");
 
     this.#getItem = db
       .select({ data: gameData.data })
@@ -90,7 +86,7 @@ export class GameDataService implements OnApplicationBootstrap {
           rows.map((r) => ({
             kind,
             id: r.id,
-            name: 'name' in r ? r.name : undefined,
+            name: "name" in r ? r.name : undefined,
             data: r,
           })),
         )
@@ -100,7 +96,7 @@ export class GameDataService implements OnApplicationBootstrap {
 
   @Cron(CronExpression.EVERY_DAY_AT_4AM)
   async refresh() {
-    this.logger.debug('Refetching game data...');
+    this.logger.debug("Refetching game data...");
 
     for (const kind of WWM_DATA_KINDS) {
       this.logger.debug(`Fetching ${kind} data`);
@@ -112,16 +108,14 @@ export class GameDataService implements OnApplicationBootstrap {
 
     this.logger.debug(`Fetching affix data`);
     const affixes = await fetchAffixNames();
-    this.updateDataKind('affix', affixes);
+    this.updateDataKind("affix", affixes);
 
-    this.logger.debug('Refetching done.');
-    this.#events.emit('dataUpdated');
+    this.logger.debug("Refetching done.");
+    this.#events.emit("dataUpdated");
   }
 
   list<K extends DataKind>(kind: K) {
-    return this.#listItems
-      .all({ kind })
-      .map(({ data }) => data as DataKinds[K]);
+    return this.#listItems.all({ kind }).map(({ data }) => data as DataKinds[K]);
   }
 
   get<K extends DataKind>(kind: K, id: number) {
@@ -130,10 +124,7 @@ export class GameDataService implements OnApplicationBootstrap {
 
     return result.data as DataKinds[K];
   }
-  getMultiple<K extends DataKind, Ids extends number[] | []>(
-    kind: K,
-    ids: Ids,
-  ) {
+  getMultiple<K extends DataKind, Ids extends number[] | []>(kind: K, ids: Ids) {
     const items = new Map(
       this.#getItems
         .all({ kind, id: JSON.stringify(ids) })

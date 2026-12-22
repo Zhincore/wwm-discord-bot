@@ -1,20 +1,16 @@
-import type { Children, PropsWithChildren } from '@kitajs/html';
+import type { Children, PropsWithChildren } from "@kitajs/html";
 
-import safeCss from './layout.css' with { type: 'text' };
+import safeCss from "./layout.css" with { type: "text" };
 
 export interface LayoutProps {
   title: string;
   head?: Children;
 }
 
-export function Layout({
-  children,
-  head,
-  title,
-}: PropsWithChildren<LayoutProps>) {
+export function Layout({ children, head, title }: PropsWithChildren<LayoutProps>) {
   return (
     <>
-      {'<!DOCTYPE html>'}
+      {"<!DOCTYPE html>"}
       <html>
         <head>
           <meta charset="utf-8" />

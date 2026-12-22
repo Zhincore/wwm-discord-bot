@@ -1,6 +1,6 @@
-import type { UnionToIntersection } from 'drizzle-orm';
+import type { UnionToIntersection } from "drizzle-orm";
 
-import type { Endpoints } from './wwm-api';
+import type { Endpoints } from "./wwm-api";
 
 const ENDPOINT_RE = /^([A-Z]+) (\/.+)$/;
 /** Typecheck of endpoint key formatting */
@@ -27,26 +27,26 @@ export class WwmProxy {
     endpoint: T,
     params: FetchParams<T>,
   ): Promise<EndpointResponse<T>> {
-    const p = params as unknown as UnionToIntersection<
-      Endpoints[keyof Endpoints]
-    > & { params?: Record<string, string> };
+    const p = params as unknown as UnionToIntersection<Endpoints[keyof Endpoints]> & {
+      params?: Record<string, string>;
+    };
 
     const parsedEndpoint = ENDPOINT_RE.exec(endpoint);
-    if (!parsedEndpoint) throw new Error('Unexpected endpoint format');
+    if (!parsedEndpoint) throw new Error("Unexpected endpoint format");
     const method = parsedEndpoint[1];
     let path = parsedEndpoint[2];
     for (const [key, value] of Object.entries(p.params || {})) {
-      path = path?.replace(`{${key}}`, encodeURIComponent(value || ''));
+      path = path?.replace(`{${key}}`, encodeURIComponent(value || ""));
     }
 
     const query = new URLSearchParams(p.query as Record<string, string>);
 
-    const response = await fetch(this.baseUrl + path + '?' + query, {
+    const response = await fetch(this.baseUrl + path + "?" + query, {
       method,
       body: p.body ? JSON.stringify(p.body) : undefined,
       headers: {
-        Authorization: 'Bearer ' + this.token,
-        ...(p.body ? { 'content-type': 'application/json' } : {}),
+        Authorization: "Bearer " + this.token,
+        ...(p.body ? { "content-type": "application/json" } : {}),
       },
     });
 
@@ -62,30 +62,22 @@ export class WwmProxy {
     }
 
     if (error) {
-      if (typeof error === 'object' && 'detail' in error) {
-        throw new WwmApiError(response.status, error.detail + '');
+      if (typeof error === "object" && "detail" in error) {
+        throw new WwmApiError(response.status, error.detail + "");
       }
-      throw new WwmApiError(response.status, error + '');
+      // oxlint-disable-next-line typescript/no-base-to-string
+      throw new WwmApiError(response.status, error + "");
     }
-    throw new WwmApiError(
-      response.status,
-      `Error fetching WWM Proxy API: ${response.statusText}`,
-    );
+    throw new WwmApiError(response.status, `Error fetching WWM Proxy API: ${response.statusText}`);
   }
 }
 
-type EndpointResponse<Endpoint extends keyof Endpoints> =
-  Endpoints[Endpoint]['response'];
+type EndpointResponse<Endpoint extends keyof Endpoints> = Endpoints[Endpoint]["response"];
 
 type EndpointParams<Endpoint extends string> =
   Endpoint extends `${string}/{${infer P extends string}}${infer Rest}`
     ? { [K in P]: string } & EndpointParams<Rest>
     : {};
 
-type FetchParams<Endpoint extends keyof Endpoints> = Omit<
-  Endpoints[Endpoint],
-  'response'
-> &
-  ({} extends EndpointParams<Endpoint>
-    ? {}
-    : { params: EndpointParams<Endpoint> });
+type FetchParams<Endpoint extends keyof Endpoints> = Omit<Endpoints[Endpoint], "response"> &
+  ({} extends EndpointParams<Endpoint> ? {} : { params: EndpointParams<Endpoint> });

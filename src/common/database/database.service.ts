@@ -1,18 +1,18 @@
-import { Database } from 'bun:sqlite';
-import { mkdirSync } from 'node:fs';
-import Path from 'node:path';
+import { Database } from "bun:sqlite";
+import { mkdirSync } from "node:fs";
+import Path from "node:path";
 
-import { Provider } from '@nestjs/common';
-import { drizzle, SQLiteBunDatabase } from 'drizzle-orm/bun-sqlite';
-import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
+import type { Provider } from "@nestjs/common";
+import { drizzle, SQLiteBunDatabase } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 
-import { DATA_DIR } from '#consts.js';
+import { DATA_DIR } from "#consts.js";
 
 export abstract class DatabaseService extends SQLiteBunDatabase {
   static forRoot(): Provider {
     return {
       provide: DatabaseService,
-      useFactory: this.create,
+      useFactory: this.create.bind(this),
     };
   }
 
@@ -20,11 +20,11 @@ export abstract class DatabaseService extends SQLiteBunDatabase {
     mkdirSync(DATA_DIR, { recursive: true });
 
     const db = drizzle({
-      client: new Database(Path.join(DATA_DIR, 'db.sqlite')),
+      client: new Database(Path.join(DATA_DIR, "db.sqlite")),
       jit: true,
     });
 
-    migrate(db, { migrationsFolder: 'drizzle' });
+    migrate(db, { migrationsFolder: "drizzle" });
 
     return db;
   }

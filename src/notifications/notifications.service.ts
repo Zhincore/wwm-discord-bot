@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import type { Snowflake } from 'discord.js';
-import { and, eq, sql } from 'drizzle-orm';
+import { Injectable } from "@nestjs/common";
+import type { Snowflake } from "discord.js";
+import { and, eq, sql } from "drizzle-orm";
 
-import { DatabaseService } from '#common/database/database.service.ts';
-import type { WwmEventName } from '#wwm/wwm.service.ts';
+import { DatabaseService } from "#common/database/database.service.ts";
+import type { WwmEventName } from "#wwm/wwm.service.ts";
 
-import { notificationsTable } from './notifications.schema';
-import type { NotificationKind } from './notifiers';
-import type { BaseNotificationsNotifier } from './notifiers/base';
+import { notificationsTable } from "./notifications.schema";
+import type { NotificationKind } from "./notifiers";
+import type { BaseNotificationsNotifier } from "./notifiers/base";
 
 @Injectable()
 export class NotificationsService {
@@ -19,10 +19,10 @@ export class NotificationsService {
   #disableNotifications;
 
   constructor(db: DatabaseService) {
-    const guildId = sql.placeholder('guildId');
-    const kind = sql.placeholder('kind');
-    const channel = sql.placeholder('channel');
-    const role = sql.placeholder('role');
+    const guildId = sql.placeholder("guildId");
+    const kind = sql.placeholder("kind");
+    const channel = sql.placeholder("channel");
+    const role = sql.placeholder("role");
 
     this.#iterateGuilds = db
       .select()
@@ -44,19 +44,11 @@ export class NotificationsService {
       .prepare();
     this.#disableNotifications = db
       .delete(notificationsTable)
-      .where(
-        and(
-          eq(notificationsTable.guildId, guildId),
-          eq(notificationsTable.kind, kind),
-        ),
-      )
+      .where(and(eq(notificationsTable.guildId, guildId), eq(notificationsTable.kind, kind)))
       .prepare();
   }
 
-  public register<K extends WwmEventName>(
-    kind: K,
-    notifier: BaseNotificationsNotifier<K>,
-  ) {
+  public register<K extends WwmEventName>(kind: K, notifier: BaseNotificationsNotifier<K>) {
     Object.assign(this.#notifiers, { [kind]: notifier });
   }
   public getNotifier<K extends NotificationKind>(

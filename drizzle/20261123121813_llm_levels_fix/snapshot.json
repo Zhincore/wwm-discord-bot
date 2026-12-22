@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "5b45c638-59c5-4e34-bbcb-10def9f58b97",
-  "prevIds": [
-    "8e879078-1f54-4978-861f-ccaaa7035670"
-  ],
+  "prevIds": ["8e879078-1f54-4978-861f-ccaaa7035670"],
   "ddl": [
     {
       "name": "codes",
@@ -231,46 +229,35 @@
       "table": "guild_llm_whitelist"
     },
     {
-      "columns": [
-        "kind",
-        "id"
-      ],
+      "columns": ["kind", "id"],
       "nameExplicit": false,
       "name": "game_data_pk",
       "entityType": "pks",
       "table": "game_data"
     },
     {
-      "columns": [
-        "guildId"
-      ],
+      "columns": ["guildId"],
       "nameExplicit": false,
       "name": "codes_pk",
       "table": "codes",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "key"
-      ],
+      "columns": ["key"],
       "nameExplicit": false,
       "name": "app_state_pk",
       "table": "app_state",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "name"
-      ],
+      "columns": ["name"],
       "nameExplicit": false,
       "name": "game_data_emojis_pk",
       "table": "game_data_emojis",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "game_profiles_pk",
       "table": "game_profiles",
@@ -295,9 +282,7 @@
       "table": "guild_llm_whitelist"
     },
     {
-      "columns": [
-        "memberId"
-      ],
+      "columns": ["memberId"],
       "nameExplicit": false,
       "name": "game_profiles_memberId_unique",
       "entityType": "uniques",

@@ -1,6 +1,6 @@
-import { CacheMap } from '#common/cache-map.ts';
+import { CacheMap } from "#common/cache-map.ts";
 
-import type { Turn } from './tool-agent';
+import type { Turn } from "./tool-agent";
 
 const MAX_TURNS = 6;
 const MAX_TURN_LENGTH = 1500;
@@ -23,22 +23,22 @@ export interface ChainMessage {
 }
 
 /** System note naming who wrote the user message that follows it. */
-export function speakerNote(asker: Omit<Asker, 'id'>): Turn {
+export function speakerNote(asker: Omit<Asker, "id">): Turn {
   const character = asker.character
     ? `Their game character is "${asker.character.name}" (UID ${asker.character.uid}).`
-    : 'They have no linked game character.';
+    : "They have no linked game character.";
   return {
-    role: 'system',
+    role: "system",
     content: `The next message is from Discord user "${asker.name}". ${character}`,
   };
 }
 
 /** A user message as the model sees it: the speaker note, then the plain text. */
 export function formatUserTurn(
-  asker: Omit<Asker, 'id'>,
+  asker: Omit<Asker, "id">,
   text: string,
 ): [note: Turn, message: Turn] {
-  return [speakerNote(asker), { role: 'user', content: text }];
+  return [speakerNote(asker), { role: "user", content: text }];
 }
 
 /** Keep the newest messages with their speaker notes and bound each one's length. */
@@ -46,15 +46,12 @@ export function trimHistory(turns: readonly Turn[]): Turn[] {
   let start = turns.length;
   let messages = 0;
   for (let i = turns.length - 1; i >= 0; i--) {
-    if (turns[i]!.role !== 'system' && ++messages > MAX_TURNS) break;
+    if (turns[i]!.role !== "system" && ++messages > MAX_TURNS) break;
     start = i;
   }
   return turns.slice(start).map(({ role, content }) => ({
     role,
-    content:
-      content.length > MAX_TURN_LENGTH
-        ? `${content.slice(0, MAX_TURN_LENGTH)}…`
-        : content,
+    content: content.length > MAX_TURN_LENGTH ? `${content.slice(0, MAX_TURN_LENGTH)}…` : content,
   }));
 }
 
@@ -100,11 +97,9 @@ export class Conversations<Message extends ChainMessage = ChainMessage> {
       const text = this.readText(current);
       if (!text) break;
       if (current.author.id === this.botId) {
-        turns.unshift({ role: 'assistant', content: text });
+        turns.unshift({ role: "assistant", content: text });
       } else {
-        turns.unshift(
-          ...formatUserTurn({ name: current.author.displayName }, text),
-        );
+        turns.unshift(...formatUserTurn({ name: current.author.displayName }, text));
       }
       if (++messages >= MAX_TURNS) break;
       current = await this.#referenced(current);

@@ -1,18 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from "@nestjs/common";
 import {
   ApplicationCommand,
   ApplicationCommandType,
   Client,
   Guild,
-  type ChatInputApplicationCommandData,
   type PresenceStatusData,
-} from 'discord.js';
+} from "discord.js";
 
-import { WwmService } from '#wwm/wwm.service.ts';
+import { WwmService } from "#wwm/wwm.service.ts";
 
 @Injectable()
 export class DiscordService {
-  #logger = new Logger('Discord.js');
+  #logger = new Logger("Discord.js");
 
   constructor(
     private readonly client: Client,
@@ -20,11 +19,11 @@ export class DiscordService {
   ) {
     const updateStatus = this.updateStatus.bind(this);
 
-    client.on('clientReady', () => {
+    client.on("clientReady", () => {
       updateStatus();
     });
 
-    client.on('error', (error) => {
+    client.on("error", (error) => {
       this.#logger.error(error);
     });
 
@@ -32,14 +31,8 @@ export class DiscordService {
   }
 
   public async getOwnCommands(guild: Guild): Promise<ApplicationCommand[]>;
-  public async getOwnCommands(
-    guild: Guild,
-    name: string,
-  ): Promise<[ApplicationCommand]>;
-  public async getOwnCommands(
-    guild: Guild,
-    name?: string,
-  ): Promise<ApplicationCommand[]> {
+  public async getOwnCommands(guild: Guild, name: string): Promise<[ApplicationCommand]>;
+  public async getOwnCommands(guild: Guild, name?: string): Promise<ApplicationCommand[]> {
     const globalCommands = await this.client.application!.commands.fetch();
     const guildCommands = await guild.commands.fetch();
 
@@ -64,8 +57,8 @@ export class DiscordService {
 
   private getStatus(): PresenceStatusData {
     const s = this.wwm.status;
-    if (!s?.bridge || !s.game_running) return 'dnd';
-    if (s.offline) return 'idle';
-    return 'online';
+    if (!s?.bridge || !s.game_running) return "dnd";
+    if (s.offline) return "idle";
+    return "online";
   }
 }

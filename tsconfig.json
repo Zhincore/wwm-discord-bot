@@ -39,6 +39,7 @@
     "incremental": true,
     "strictPropertyInitialization": false,
     "jsxImportSource": "@kitajs/html",
+    "noImplicitReturns": true,
     "plugins": [{ "name": "@kitajs/ts-html-plugin" }]
   }
 }

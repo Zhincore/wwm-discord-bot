@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from "@nestjs/common";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -6,7 +6,7 @@ import {
   CommandInteraction,
   InteractionContextType,
   TextDisplayBuilder,
-} from 'discord.js';
+} from "discord.js";
 import {
   Button,
   ComponentParam,
@@ -18,20 +18,20 @@ import {
   type ButtonContext,
   type SlashCommandContext,
   type UserCommandContext,
-} from 'necord';
+} from "necord";
 
-import { DiscordService } from '#common/discord.service.ts';
+import { DiscordService } from "#common/discord.service.ts";
 
-import { SetProfileDto } from './dto/set-profile.dto';
-import { ViewProfileDto } from './dto/view-profile.dto';
-import { ProfileService } from './profile.service';
-import { ProfileRenderService } from './render.service';
+import { SetProfileDto } from "./dto/set-profile.dto";
+import { ViewProfileDto } from "./dto/view-profile.dto";
+import { ProfileService } from "./profile.service";
+import { ProfileRenderService } from "./render.service";
 
-const PROFILE_LINK = 'profile link';
+const PROFILE_LINK = "profile link";
 
 @SlashCommand({
-  name: 'profile',
-  description: 'Link or view your in-game profile.',
+  name: "profile",
+  description: "Link or view your in-game profile.",
   contexts: [InteractionContextType.Guild],
 })
 @Injectable()
@@ -43,13 +43,13 @@ export class ProfileCommands {
   ) {}
 
   @UserCommand({
-    name: 'View in-game profile',
+    name: "View in-game profile",
   })
   public async viewUser(@Context() [interaction]: UserCommandContext) {
     const uid = this.service.getProfile(interaction.targetUser.id)?.gameUid;
     if (!uid) {
       return interaction.reply({
-        flags: ['Ephemeral'],
+        flags: ["Ephemeral"],
         content: `This user doesn't have a character linked.`,
       });
     }
@@ -58,8 +58,8 @@ export class ProfileCommands {
   }
 
   @Subcommand({
-    name: 'view',
-    description: 'View a game profile',
+    name: "view",
+    description: "View a game profile",
   })
   public async view(
     @Context() [interaction]: SlashCommandContext,
@@ -67,13 +67,10 @@ export class ProfileCommands {
   ) {
     uid ??= this.service.getProfile(interaction.user.id)?.gameUid;
     if (!uid) {
-      const [command] = await this.bot.getOwnCommands(
-        interaction.guild!,
-        'profile',
-      );
+      const [command] = await this.bot.getOwnCommands(interaction.guild!, "profile");
 
       return interaction.reply({
-        flags: ['Ephemeral'],
+        flags: ["Ephemeral"],
         content: `You don't have a character linked! Use </${PROFILE_LINK}:${command.id}> to link it`,
       });
     }
@@ -81,28 +78,24 @@ export class ProfileCommands {
     return this.renderProfile(interaction, uid, asPublic);
   }
 
-  private async renderProfile(
-    interaction: CommandInteraction,
-    uid: string,
-    asPublic = false,
-  ) {
+  private async renderProfile(interaction: CommandInteraction, uid: string, asPublic = false) {
     const player = await this.service.probeProfile(uid);
     if (!player) {
       return interaction.reply({
-        flags: ['Ephemeral'],
-        content: 'Player with given UID was not found.',
+        flags: ["Ephemeral"],
+        content: "Player with given UID was not found.",
       });
     }
 
     return interaction.reply({
-      flags: asPublic ? [] : ['Ephemeral'],
+      flags: asPublic ? [] : ["Ephemeral"],
       embeds: [this.render.embedProfile(player)],
     });
   }
 
   @Subcommand({
-    name: 'link',
-    description: 'Link your UID as your main character.',
+    name: "link",
+    description: "Link your UID as your main character.",
   })
   public async link(
     @Context() [interaction]: SlashCommandContext,
@@ -112,22 +105,22 @@ export class ProfileCommands {
 
     if (!player?.name) {
       return interaction.reply({
-        flags: ['Ephemeral'],
-        content: 'Player with the given UID not found, please, try again.',
+        flags: ["Ephemeral"],
+        content: "Player with the given UID not found, please, try again.",
       });
     }
 
     return interaction.reply({
-      flags: ['IsComponentsV2', 'Ephemeral'],
+      flags: ["IsComponentsV2", "Ephemeral"],
       components: [
         new TextDisplayBuilder().setContent(
           `You are about to link the character **${player.name}** [Level ${player.level}] to your profile.\n` +
-            'Is this your character?',
+            "Is this your character?",
         ),
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder()
-            .setCustomId('profile/link/' + uid)
-            .setLabel('Yes, link me')
+            .setCustomId("profile/link/" + uid)
+            .setLabel("Yes, link me")
             .setStyle(ButtonStyle.Primary),
         ),
       ],
@@ -135,33 +128,29 @@ export class ProfileCommands {
   }
 
   @Subcommand({
-    name: 'unlink',
-    description: 'Unlink UID from your profile.',
+    name: "unlink",
+    description: "Unlink UID from your profile.",
   })
   public async unlink(@Context() [interaction]: SlashCommandContext) {
     const existed = this.service.deleteProfile(interaction.user.id);
     return interaction.reply({
-      flags: ['Ephemeral'],
-      content: existed
-        ? 'Successfully unlinked.'
-        : 'You had no character linked.',
+      flags: ["Ephemeral"],
+      content: existed ? "Successfully unlinked." : "You had no character linked.",
     });
   }
 
-  @Button('profile/link/:id')
+  @Button("profile/link/:id")
   public async linkConfirm(
     @Context() [interaction]: ButtonContext,
-    @ComponentParam('id') gameUid: string,
+    @ComponentParam("id") gameUid: string,
   ) {
     const isNew = await this.service.setProfile(interaction.user.id, gameUid);
 
     return interaction.update({
-      flags: ['IsComponentsV2'],
+      flags: ["IsComponentsV2"],
       components: [
         new TextDisplayBuilder().setContent(
-          isNew
-            ? 'Character successfully linked.'
-            : 'Character link successfully updated.',
+          isNew ? "Character successfully linked." : "Character link successfully updated.",
         ),
       ],
     });

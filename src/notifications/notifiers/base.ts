@@ -1,4 +1,4 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import {
   ChannelManager,
   ChannelType,
@@ -6,27 +6,27 @@ import {
   TextChannel,
   type InteractionReplyOptions,
   type MessageCreateOptions,
-} from 'discord.js';
-import type { SlashCommandContext } from 'necord';
+} from "discord.js";
+import type { SlashCommandContext } from "necord";
 
-import type { notificationsTable } from '#notifications/notifications.schema.ts';
-import type { WwmEventOf } from '#wwm/proxy/wwm-events.ts';
-import { type WwmEventName, WwmService } from '#wwm/wwm.service.ts';
+import type { notificationsTable } from "#notifications/notifications.schema.ts";
+import type { WwmEventOf } from "#wwm/proxy/wwm-events.ts";
+import { type WwmEventName, WwmService } from "#wwm/wwm.service.ts";
 
-import { NotificationsService } from '../notifications.service';
+import { NotificationsService } from "../notifications.service";
 
-export type GuildSetting = Omit<
-  typeof notificationsTable.$inferSelect,
-  'channel' | 'pingRole'
-> & { channel: TextChannel; pingRole?: Role };
+export type GuildSetting = Omit<typeof notificationsTable.$inferSelect, "channel" | "pingRole"> & {
+  channel: TextChannel;
+  pingRole?: Role;
+};
 
 export type WwmEvent<E extends WwmEventName> =
   WwmEventOf<E> extends { seq: number } & (infer T) ? T : never;
 
+export type ForeachGuild = (f: (guild: GuildSetting) => Promise<void>) => Promise<void>;
+
 @Injectable()
-export abstract class BaseNotificationsNotifier<
-  E extends WwmEventName,
-> implements OnModuleDestroy {
+export abstract class BaseNotificationsNotifier<E extends WwmEventName> implements OnModuleDestroy {
   #unlisten;
 
   public abstract getKind(): E;
@@ -46,39 +46,37 @@ export abstract class BaseNotificationsNotifier<
   }
 
   async #onEvent(event: WwmEventOf<E>) {
-    if (!('ev' in event)) return;
+    if (!("ev" in event)) return;
 
     const guilds = this.settings.getGuilds(event.ev);
     if (!guilds.length) return;
 
-    const fetchedGuilds = await Promise.all(
-      guilds.map(async (g) => {
+    const foreachGuild: ForeachGuild = async (f) => {
+      const promises = guilds.map(async (g) => {
         const channel = await this.channels.fetch(g.channel);
         if (channel?.type !== ChannelType.GuildText) return;
 
-        const pingRole =
-          g.pingRole && (await channel.guild.roles.fetch(g.pingRole));
+        const pingRole = g.pingRole && (await channel.guild.roles.fetch(g.pingRole));
 
-        return { ...g, channel, pingRole };
-      }),
-    );
+        return f({ ...g, channel, pingRole } as GuildSetting);
+      });
 
-    return this.onEvent(
-      event as WwmEvent<E>,
-      fetchedGuilds.filter((g) => g) as GuildSetting[],
-    );
+      const results = await Promise.allSettled(promises);
+      for (const result of results) {
+        if (result.status == "rejected") throw new Error(result.reason);
+      }
+    };
+
+    return this.onEvent(event as WwmEvent<E>, foreachGuild);
   }
 
-  protected abstract onEvent(
-    event: WwmEvent<E>,
-    guilds: GuildSetting[],
-  ): Promise<void>;
+  protected abstract onEvent(event: WwmEvent<E>, foreachGuild: ForeachGuild): Promise<void>;
 
   public async previewEvent([_interaction]: SlashCommandContext): Promise<
     undefined | MessageCreateOptions | InteractionReplyOptions
   > {
     return {
-      flags: ['Ephemeral'],
+      flags: ["Ephemeral"],
       content: "This notification kind doesn't support previews, sorry.",
     };
   }

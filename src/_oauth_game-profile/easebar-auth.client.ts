@@ -1,16 +1,14 @@
-import { fetchJSON } from '#common/utils.js';
+import { fetchJSON } from "#common/utils.js";
 
-import type { RoleDetails, RoleInfo } from './game-profile';
+import type { RoleDetails, RoleInfo } from "../game-data/game-profile";
 
-const LOGIN_BASE_URL = 'https://sdk-os.mpsdk.easebar.com/api/users/login/v2';
+const LOGIN_BASE_URL = "https://sdk-os.mpsdk.easebar.com/api/users/login/v2";
 const LOGIN_BASE_PARAMS =
-  'game_id=398&cp=w&cv=3.1.5&gv=1.0.0&app_channel=netease_global.h5activity&device_id=2251945601';
+  "game_id=398&cp=w&cv=3.1.5&gv=1.0.0&app_channel=netease_global.h5activity&device_id=2251945601";
 
-const DATA_BASE_URL = 'https://s2.easebar.com/78ae9d90792a3e9b';
+const DATA_BASE_URL = "https://s2.easebar.com/78ae9d90792a3e9b";
 
-export async function fetchAuthConfig(
-  lang: string = 'en_US',
-): Promise<AuthConfigResponse> {
+export async function fetchAuthConfig(lang: string = "en_US"): Promise<AuthConfigResponse> {
   const config = await fetchJSON<AuthConfigResponse>(
     `${LOGIN_BASE_URL}/oauth/config?${LOGIN_BASE_PARAMS}&version=v2&lang=${lang}`,
   );
@@ -21,28 +19,23 @@ export async function fetchAuthConfig(
 export function getLoginMethods(
   config: AuthConfigResponse,
   callbackUrl: string,
-  lang: string = 'en_US',
+  lang: string = "en_US",
 ) {
   const redirect =
-    `${LOGIN_BASE_URL}/oauth/authorize?` +
-    ('redirect_uri=' + encodeURIComponent(callbackUrl));
+    `${LOGIN_BASE_URL}/oauth/authorize?` + ("redirect_uri=" + encodeURIComponent(callbackUrl));
 
   return config.data.login_methods.map(({ method, name, allow_platform }) => ({
     name,
     url:
       `${LOGIN_BASE_URL}/${method}/redirect?${LOGIN_BASE_PARAMS}&lang=${lang}&platform=${allow_platform[0]}&scene=login` +
-      ('&next_redirect_url=' + encodeURIComponent(redirect)),
+      ("&next_redirect_url=" + encodeURIComponent(redirect)),
   }));
 }
 
 export async function fetchRoleList(platform: string, token: string) {
   const tokenData = parseToken<TokenData>(token);
 
-  const result = await fetchSAuth<RoleListResponse>(
-    '/login/roleList',
-    platform,
-    tokenData,
-  );
+  const result = await fetchSAuth<RoleListResponse>("/login/roleList", platform, tokenData);
   if (!result.data && (!result.status || !result.success)) {
     throw new Error(`Fetching role list failed: ${result.msg}`);
   }
@@ -50,19 +43,12 @@ export async function fetchRoleList(platform: string, token: string) {
   return result.data;
 }
 
-export async function loginRole(
-  platform: string,
-  token: string,
-  roleId: string,
-) {
+export async function loginRole(platform: string, token: string, roleId: string) {
   const tokenData = parseToken<TokenData>(token);
 
-  const result = await fetchSAuth<RoleLoginResponse>(
-    '/login/roleLogin',
-    platform,
-    tokenData,
-    { roleId },
-  );
+  const result = await fetchSAuth<RoleLoginResponse>("/login/roleLogin", platform, tokenData, {
+    roleId,
+  });
   if (!result.data && (!result.status || !result.success)) {
     throw new Error(`Logging in role failed: ${result.msg}`);
   }
@@ -71,12 +57,9 @@ export async function loginRole(
 }
 
 export async function fetchRoleInfo(accessToken: string) {
-  const result = await fetchJSON<RoleInfoResult>(
-    DATA_BASE_URL + '/role/roleInfo',
-    {
-      headers: { access_token: accessToken },
-    },
-  );
+  const result = await fetchJSON<RoleInfoResult>(DATA_BASE_URL + "/role/roleInfo", {
+    headers: { access_token: accessToken },
+  });
   if (!result.data && (!result.status || !result.success)) {
     throw new Error(`Fetching role info failed: ${result.msg}`);
   }
@@ -91,20 +74,20 @@ async function fetchSAuth<T>(
   additionalData?: object,
 ) {
   return fetchJSON<T>(DATA_BASE_URL + path, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      access_token: '',
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      access_token: "",
     },
     body: JSON.stringify({
-      loginChannel: 'netease_global',
-      appChannel: 'netease_global.h5activity',
+      loginChannel: "netease_global",
+      appChannel: "netease_global.h5activity",
       platform: platform,
       sdkuid: `${tokenData.user_id}`,
       sessionid: `${tokenData.access_token}`,
-      sdkVersion: '1.0.0',
-      udid: '0d3',
+      sdkVersion: "1.0.0",
+      udid: "0d3",
       deviceid: `${tokenData.device_id}`,
       ...additionalData,
     }),
@@ -112,11 +95,11 @@ async function fetchSAuth<T>(
 }
 
 function parseToken<T>(token: string): T {
-  return JSON.parse(Buffer.from(token, 'base64url').toString());
+  return JSON.parse(Buffer.from(token, "base64url").toString());
 }
 
 function parseJwt(jwt: string): JwtData {
-  return parseToken(jwt.split('.')[1]!);
+  return parseToken(jwt.split(".")[1]!);
 }
 
 interface TokenData {

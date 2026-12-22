@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from "@nestjs/common";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -10,7 +10,7 @@ import {
   InteractionContextType,
   type Snowflake,
   TextDisplayBuilder,
-} from 'discord.js';
+} from "discord.js";
 import {
   Context,
   Options,
@@ -20,19 +20,19 @@ import {
   TargetMember,
   UserCommand,
   type UserCommandContext,
-} from 'necord';
+} from "necord";
 
-import type { WwmMartialArt } from '#game-data/game-data.client.js';
-import { GameEmojisService } from '#game-data/game-emojis.service.js';
+import type { WwmMartialArt } from "#game-data/game-data.client.js";
+import { GameEmojisService } from "#game-data/game-emojis.service.js";
 
-import { ShowProfileDto } from './dto/show-profile.dto';
-import { GameProfileService } from './game-profile.service';
+import { ShowProfileDto } from "./dto/show-profile.dto";
+import { GameProfileService } from "./game-profile.service";
 
 const HOUR = 1000 * 60 * 60;
 
 @SlashCommand({
-  name: 'wwm-stats',
-  description: 'See or link WWM game stats.',
+  name: "wwm-stats",
+  description: "See or link WWM game stats.",
   contexts: [InteractionContextType.Guild],
 })
 @Injectable()
@@ -42,13 +42,14 @@ export class GameProfileCommands {
     private readonly emoji: GameEmojisService,
     private readonly channels: ChannelManager,
   ) {
-    service.on('profileLinked', (nickname, linkMessageId) => {
+    service.on("profileLinked", (nickname, linkMessageId) => {
       if (linkMessageId) return this.updateLinkMessage(nickname, linkMessageId);
+      return;
     });
   }
 
   @UserCommand({
-    name: 'Show WWM stats',
+    name: "Show WWM stats",
   })
   public async view(
     @Context() [interaction]: UserCommandContext,
@@ -58,7 +59,7 @@ export class GameProfileCommands {
   }
 
   @Subcommand({
-    name: 'show',
+    name: "show",
     description: "Show your or someone's WWM profile.",
   })
   public async show(
@@ -72,20 +73,18 @@ export class GameProfileCommands {
   }
 
   @Subcommand({
-    name: 'link',
-    description: 'Link your in-game WWM character to the bot',
+    name: "link",
+    description: "Link your in-game WWM character to the bot",
   })
   public async link(@Context() [interaction]: SlashCommandContext) {
-    const methods = await this.service.getLoginMethodsDiscord(
-      interaction.user.id,
-    );
+    const methods = await this.service.getLoginMethodsDiscord(interaction.user.id);
 
     const response = await interaction.reply({
-      flags: ['IsComponentsV2', 'Ephemeral'],
+      flags: ["IsComponentsV2", "Ephemeral"],
       components: [
         new TextDisplayBuilder().setContent(
-          'To (re)link your WWM character, pick your login method:' +
-            '\n-# Note that these link are specific to you, DO NOT share them.',
+          "To (re)link your WWM character, pick your login method:" +
+            "\n-# Note that these link are specific to you, DO NOT share them.",
         ),
         ...methods
           .reduce(
@@ -96,10 +95,7 @@ export class GameProfileCommands {
                 acc.push(arr);
               }
               arr.push(
-                new ButtonBuilder()
-                  .setStyle(ButtonStyle.Link)
-                  .setLabel(m.name)
-                  .setURL(m.url),
+                new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(m.name).setURL(m.url),
               );
               return acc;
             },
@@ -109,14 +105,14 @@ export class GameProfileCommands {
       ],
     });
 
-    const messageId = interaction.channelId + ':' + response.id;
+    const messageId = interaction.channelId + ":" + response.id;
     this.service.setLinkMessage(interaction.user.id, messageId);
 
     return response;
   }
 
   private async updateLinkMessage(nickname: string, linkMessage: Snowflake) {
-    const [channelId, messageId] = linkMessage.split(':');
+    const [channelId, messageId] = linkMessage.split(":");
 
     const channel = await this.channels.fetch(channelId!);
     if (!channel?.isTextBased()) return;
@@ -132,10 +128,7 @@ export class GameProfileCommands {
       .catch(() => null);
   }
 
-  private async replyProfile(
-    interaction: CommandInteraction,
-    member: GuildMember,
-  ) {
+  private async replyProfile(interaction: CommandInteraction, member: GuildMember) {
     const profile = await this.renderProfile(member);
     if (!profile) {
       return interaction.reply({
@@ -155,40 +148,38 @@ export class GameProfileCommands {
     if (!profile) return;
 
     const getMartialArt = (art?: WwmMartialArt) => {
-      if (!art) return '-';
-      const pathEmoji =
-        (art.liupai_pic_url && this.emoji.getPathEmoji(art.liupai_pic_url)) ||
-        '🛡️';
-      const artEmoji = this.emoji.getMartialArtEmoji(art) || '🛡️';
-      return `${pathEmoji} | ${artEmoji} ${art.name ?? '???'}`;
+      if (!art) return "-";
+      const pathEmoji = (art.liupai_pic_url && this.emoji.getPathEmoji(art.liupai_pic_url)) || "🛡️";
+      const artEmoji = this.emoji.getMartialArtEmoji(art) || "🛡️";
+      return `${pathEmoji} | ${artEmoji} ${art.name ?? "???"}`;
     };
 
     const inline = true;
     const embed = new EmbedBuilder()
-      .setColor('Gold')
+      .setColor("Gold")
       .setAuthor({
-        name: `${member.nickname || member.displayName}`,
+        name: member.nickname || member.displayName,
         iconURL: member.displayAvatarURL({ size: 128 }),
       })
       .setTitle(`${profile.name} [lvl. ${profile.level}]`)
       .setFields([
         {
-          name: 'Playtime',
+          name: "Playtime",
           value: `${Math.round(profile.onlineTimeMs / HOUR).toLocaleString()} (${profile.createdDays} d)`,
           inline,
         },
         {
-          name: 'Martial Mastery',
-          value: `${profile.maxMartialMastery.toLocaleString()}`,
+          name: "Martial Mastery",
+          value: profile.maxMartialMastery.toLocaleString(),
           inline,
         },
         {
-          name: 'Elegance',
+          name: "Elegance",
           value: `*${profile.eleganceLevel.name}* [${profile.eleganceScore.toLocaleString()}]`,
           inline,
         },
         {
-          name: 'Weapons',
+          name: "Weapons",
           value: `${getMartialArt(profile.mainMartialArt)}\n${getMartialArt(profile.subMartialArt)}`,
         },
       ]);

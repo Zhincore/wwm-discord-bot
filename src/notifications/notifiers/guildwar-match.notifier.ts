@@ -1,28 +1,24 @@
-import { EmbedBuilder } from 'discord.js';
+import { EmbedBuilder } from "discord.js";
 
-import { GUILD_NAME } from '#consts.ts';
-import type { GuildWarMode, GuildWarPlayer } from '#wwm/proxy/wwm-api.js';
+import { GUILD_NAME } from "#consts.ts";
+import type { GuildWarMode, GuildWarPlayer } from "#wwm/proxy/wwm-api.js";
 
-import {
-  BaseNotificationsNotifier,
-  type GuildSetting,
-  type WwmEvent,
-} from './base';
+import { BaseNotificationsNotifier, type ForeachGuild, type WwmEvent } from "./base";
 
-export class GuildwarMatchNotifier extends BaseNotificationsNotifier<'guildwar_match'> {
-  public override getKind(): 'guildwar_match' {
-    return 'guildwar_match';
+export class GuildwarMatchNotifier extends BaseNotificationsNotifier<"guildwar_match"> {
+  public override getKind(): "guildwar_match" {
+    return "guildwar_match";
   }
 
   protected override async onEvent(
-    event: WwmEvent<'guildwar_match'>,
-    guilds: GuildSetting[],
+    event: WwmEvent<"guildwar_match">,
+    foreachGuild: ForeachGuild,
   ): Promise<void> {
     const mode = (
       {
-        league: 'League',
-        matchmaking: 'Ranked',
-        invite: '',
+        league: "League",
+        matchmaking: "Ranked",
+        invite: "",
       } as Record<GuildWarMode, string>
     )[event.mode];
 
@@ -46,60 +42,53 @@ export class GuildwarMatchNotifier extends BaseNotificationsNotifier<'guildwar_m
       mostFinances = better(player.baiye_token, player, mostFinances);
     }
 
-    let scoreText = '';
+    let scoreText = "";
     if (event.score.new && event.score.old) {
-      const scoreChange = (event.score.new - event.score.old).toLocaleString(
-        undefined,
-        { signDisplay: 'always' },
-      );
+      const scoreChange = (event.score.new - event.score.old).toLocaleString(undefined, {
+        signDisplay: "always",
+      });
       scoreText = `Our new score: ${event.score.new.toLocaleString()} (${scoreChange})`;
     }
 
     const field = (name: string, player?: GWPlayerScore | GuildWarPlayer) => ({
       name,
-      value: Array.isArray(player)
-        ? playerScore(player)
-        : (player?.name ?? '-'),
+      value: Array.isArray(player) ? playerScore(player) : (player?.name ?? "-"),
       inline: true,
     });
 
-    const content = `## Guild War ${mode} match ${event.win ? 'won!' : 'lost'}`;
+    const content = `## Guild War ${mode} match ${event.win ? "won!" : "lost"}`;
     const embed = new EmbedBuilder()
-      .setColor(event.win ? 'Green' : 'DarkRed')
+      .setColor(event.win ? "Green" : "DarkRed")
       .setTitle(
         `${GUILD_NAME}  ${event.players.length} vs. ${event.enemy_count}  ${event.enemy.name}`,
       )
       .setDescription(scoreText)
       .setFields(
-        field(isMatchMVP ? 'Match MVP' : 'Our MVP', mvp),
-        field('Most damage', mostDamage),
-        field('Most kills', mostKills),
-        field('Most healing', mostHeals),
-        field('Most deaths', mostDeaths),
-        field('Most jungling', mostFinances),
+        field(isMatchMVP ? "Match MVP" : "Our MVP", mvp),
+        field("Most damage", mostDamage),
+        field("Most kills", mostKills),
+        field("Most healing", mostHeals),
+        field("Most deaths", mostDeaths),
+        field("Most jungling", mostFinances),
       );
 
-    for (const guild of guilds) {
+    await foreachGuild(async (guild) => {
       await guild.channel.send({
-        content: content + `\n` + (guild.pingRole ? guild.pingRole : ''),
+        content: content + `\n` + (guild.pingRole ? guild.pingRole : ""),
         embeds: [embed],
       });
-    }
+    });
   }
 }
 
 type GWPlayerScore = [score: number, player: GuildWarPlayer];
-function better(
-  score: number,
-  player: GuildWarPlayer,
-  previous?: GWPlayerScore,
-): GWPlayerScore {
+function better(score: number, player: GuildWarPlayer, previous?: GWPlayerScore): GWPlayerScore {
   if (score > (previous?.[0] ?? -Infinity)) return [score, player];
   return previous!;
 }
 
 function playerScore(score?: GWPlayerScore) {
-  if (!score?.[0] || !score[1].name) return '-';
+  if (!score?.[0] || !score[1].name) return "-";
 
   return `${score[1].name} (${score[0].toLocaleString()})`;
 }

@@ -1,19 +1,17 @@
-import { GUILD_NAME, PROXY_NAME } from '#consts.ts';
+import { GUILD_NAME, PROXY_NAME } from "#consts.ts";
 
-const ADITIONAL_CONTEXT = await Bun.file('llm-context.md')
+const ADITIONAL_CONTEXT = await Bun.file("llm-context.md")
   .text()
   .catch(() => {
-    console.log('WARN: llm-context.md not loaded.');
+    console.log("WARN: llm-context.md not loaded.");
   });
 
 export const FINAL_TURN_NOTICE =
-  'Tools are no longer available. Do not request or write any tool call. ' +
-  'Answer now in plain text using only the results above; if they are insufficient, say what is missing.';
+  "Tools are no longer available. Do not request or write any tool call. " +
+  "Answer now in plain text using only the results above; if they are insufficient, say what is missing.";
 
-const GUILD = GUILD_NAME ? `the guild "${GUILD_NAME}"` : 'players';
-const PROXY = PROXY_NAME
-  ? ` Your in-game character is called "${PROXY_NAME}".`
-  : '';
+const GUILD = GUILD_NAME ? `the guild "${GUILD_NAME}"` : "players";
+const PROXY = PROXY_NAME ? ` Your in-game character is called "${PROXY_NAME}".` : "";
 
 export const getInstructions = (context?: string) =>
   `
@@ -74,7 +72,7 @@ Tools give every time as two Discord tags and a note, like \`<t:1700000000:f> (<
 **You answer:** SKIP
 
 ## Additional context
-${ADITIONAL_CONTEXT ? ADITIONAL_CONTEXT.trim() + '\n' : ''}${context?.trim().replaceAll('\\n', '\n') || ''}
+${ADITIONAL_CONTEXT ? ADITIONAL_CONTEXT.trim() + "\n" : ""}${context?.trim().replaceAll("\\n", "\n") || ""}
 
 Reply warmly and briefly, in the user's language, using only tool data.
 `.trim();

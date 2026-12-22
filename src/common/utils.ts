@@ -1,4 +1,4 @@
-import { Client } from 'discord.js';
+import { Client } from "discord.js";
 
 type DeepMerge<T, U> = [T, U] extends [Record<string, any>, Record<string, any>]
   ? {
@@ -13,7 +13,7 @@ type DeepMerge<T, U> = [T, U] extends [Record<string, any>, Record<string, any>]
   : U;
 
 const isObject = (item: unknown): item is Record<string, any> =>
-  Boolean(item && typeof item === 'object' && !Array.isArray(item));
+  Boolean(item && typeof item === "object" && !Array.isArray(item));
 
 export function arrayToChoices<A extends readonly string[]>(array: A) {
   return array.map((t) => ({
@@ -22,10 +22,10 @@ export function arrayToChoices<A extends readonly string[]>(array: A) {
   })) as { -readonly [I in keyof A]: { value: A[I]; name: Lowercase<A[I]> } };
 }
 
-export function deepMerge<
-  T extends Record<string, any>,
-  U extends Record<string, any>,
->(target: T, source: U): DeepMerge<T, U>;
+export function deepMerge<T extends Record<string, any>, U extends Record<string, any>>(
+  target: T,
+  source: U,
+): DeepMerge<T, U>;
 export function deepMerge<
   T extends Record<string, any>,
   U extends Record<string, any>,
@@ -44,7 +44,7 @@ export function deepMerge(
 
   if (isObject(target) && isObject(source)) {
     for (const key in source) {
-      if (['__proto__', 'constructor', 'prototype'].includes(key)) continue;
+      if (["__proto__", "constructor", "prototype"].includes(key)) continue;
 
       if (isObject(source[key])) {
         if (!target[key]) target[key] = {};
@@ -57,12 +57,10 @@ export function deepMerge(
   return deepMerge(target, ...sources);
 }
 
-export async function fetchJSON<T>(
-  input: string | URL | Request,
-  init?: BunFetchRequestInit,
-) {
+export async function fetchJSON<T>(input: string | URL | Request, init?: BunFetchRequestInit) {
   const response = await fetch(input, init);
   if (!response.ok)
+    // oxlint-disable-next-line typescript/no-base-to-string
     throw new Error(`${response.status} ${response.statusText} -- (${input})`);
 
   return response.json() as Promise<T>;
@@ -72,9 +70,9 @@ export async function onceReady(client: Client) {
   if (client.isReady()) return client;
 
   return await new Promise<Client<true>>((resolve, reject) => {
-    client.once('error', reject);
-    client.once('clientReady', (c) => {
-      client.off('error', reject);
+    client.once("error", reject);
+    client.once("clientReady", (c) => {
+      client.off("error", reject);
       resolve(c);
     });
   });
@@ -88,13 +86,14 @@ export function cap<T extends string>(str: T): Capitalize<T> {
 export const field = <T>(
   name: string,
   v: T | undefined | null,
-  f: (v: T) => string = (v) => `${v}`,
+  f: (v: T) => string = (n) => `${n}`,
 ) => (v ? { name, value: f(v), inline: true } : undefined);
 
 /** Return unicode for flag emoji of given two-letter country code */
 export function getFlagEmoji(countryCode: string) {
-  if (!/^[a-zA-Z]{2}$/.test(countryCode)) return '';
+  if (!/^[a-zA-Z]{2}$/.test(countryCode)) return "";
 
+  // oxlint-disable-next-line typescript/no-misused-spread
   const codePoints = [...countryCode.toUpperCase()].map(
     (char) => 0x1f1e6 + char.charCodeAt(0) - 65, // 0x1F1E6 is '🇦' (127462), 'A' is 65
   );

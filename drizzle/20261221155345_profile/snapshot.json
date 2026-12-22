@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "5a0a4413-fb71-4966-bc7f-27f062212666",
-  "prevIds": [
-    "89793b5c-5edb-477f-b24b-2f5a545fbf7f"
-  ],
+  "prevIds": ["89793b5c-5edb-477f-b24b-2f5a545fbf7f"],
   "ddl": [
     {
       "name": "game_profiles",
@@ -299,65 +297,49 @@
       "table": "profile"
     },
     {
-      "columns": [
-        "kind",
-        "id"
-      ],
+      "columns": ["kind", "id"],
       "nameExplicit": false,
       "name": "game_data_pk",
       "entityType": "pks",
       "table": "game_data"
     },
     {
-      "columns": [
-        "guildId",
-        "kind"
-      ],
+      "columns": ["guildId", "kind"],
       "nameExplicit": false,
       "name": "notifications_pk",
       "entityType": "pks",
       "table": "notifications"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "game_profiles_pk",
       "table": "game_profiles",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "guildId"
-      ],
+      "columns": ["guildId"],
       "nameExplicit": false,
       "name": "codes_pk",
       "table": "codes",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "key"
-      ],
+      "columns": ["key"],
       "nameExplicit": false,
       "name": "app_state_pk",
       "table": "app_state",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "name"
-      ],
+      "columns": ["name"],
       "nameExplicit": false,
       "name": "game_data_emojis_pk",
       "table": "game_data_emojis",
       "entityType": "pks"
     },
     {
-      "columns": [
-        "userId"
-      ],
+      "columns": ["userId"],
       "nameExplicit": false,
       "name": "profile_pk",
       "table": "profile",
@@ -382,9 +364,7 @@
       "table": "guild_llm_whitelist"
     },
     {
-      "columns": [
-        "memberId"
-      ],
+      "columns": ["memberId"],
       "nameExplicit": false,
       "name": "game_profiles_memberId_unique",
       "entityType": "uniques",

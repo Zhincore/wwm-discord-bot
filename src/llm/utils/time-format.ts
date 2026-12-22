@@ -6,7 +6,7 @@ const DAY = 24 * HOUR;
 export function formatRelative(ms: number, now = Date.now()): string {
   const diff = ms - now;
   const abs = Math.abs(diff);
-  if (abs < MINUTE) return 'now';
+  if (abs < MINUTE) return "now";
   const amount =
     abs < HOUR
       ? `${Math.round(abs / MINUTE)} min`

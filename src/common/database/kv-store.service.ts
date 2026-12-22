@@ -1,9 +1,9 @@
-import { Inject, Injectable, Scope } from '@nestjs/common';
-import { INQUIRER } from '@nestjs/core';
-import { eq, like, sql } from 'drizzle-orm';
+import { Inject, Injectable, Scope } from "@nestjs/common";
+import { INQUIRER } from "@nestjs/core";
+import { eq, like, sql } from "drizzle-orm";
 
-import { DatabaseService } from './database.service.js';
-import { appState } from './kv.schema.js';
+import { DatabaseService } from "./database.service.js";
+import { appState } from "./kv.schema.js";
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 
@@ -22,8 +22,8 @@ export class KvStore<TShape extends Record<string, Json>> {
   ) {
     this.namespace = parentClass.constructor.name;
 
-    const key = sql.placeholder('key');
-    const value = sql.placeholder('value');
+    const key = sql.placeholder("key");
+    const value = sql.placeholder("value");
 
     this.#get = db
       .select({ value: appState.value })
@@ -41,7 +41,7 @@ export class KvStore<TShape extends Record<string, Json>> {
 
     this.#clear = db
       .delete(appState)
-      .where(like(appState.key, sql.placeholder('pattern')))
+      .where(like(appState.key, sql.placeholder("pattern")))
       .prepare();
   }
 

@@ -28,20 +28,20 @@ export interface ApiError {
 // ---------------------------------------------------------------------------------------------
 
 export interface Endpoints {
-  'GET /status': { response: Status };
+  "GET /status": { response: Status };
   // The next seven routes are DEV ONLY (403 unless the server runs with WWM_DEV=1).
-  'GET /window': { response: WindowInfo[] };
+  "GET /window": { response: WindowInfo[] };
   /** PNG image. `region` = "x,y,w,h"; `scale` in (0, 1]. */
-  'GET /screenshot.png': {
+  "GET /screenshot.png": {
     query: { region?: string; scale?: number };
     /** PNG bytes */ response: ArrayBuffer;
   };
-  'POST /click': { body: ClickRequest; response: Ok };
-  'POST /move': { body: { x: number; y: number }; response: Ok };
+  "POST /click": { body: ClickRequest; response: Ok };
+  "POST /move": { body: { x: number; y: number }; response: Ok };
   /** `keys`: xdotool keysyms, space separated (e.g. "Escape", "ctrl+a"). */
-  'POST /key': { body: { keys: string; delay_ms?: number }; response: Ok };
-  'POST /type': { body: { text: string; delay_ms?: number }; response: Ok };
-  'POST /scroll': {
+  "POST /key": { body: { keys: string; delay_ms?: number }; response: Ok };
+  "POST /type": { body: { text: string; delay_ms?: number }; response: Ok };
+  "POST /scroll": {
     body: { x: number; y: number; clicks?: number };
     response: Ok;
   };
@@ -51,7 +51,7 @@ export interface Endpoints {
    * For a specific request `R` the response is `CommandResultOf<R>` (or `{ id }` with `timeout: 0`).
    * Production code uses the purpose-named routes below instead.
    */
-  'POST /cmd': {
+  "POST /cmd": {
     body: CommandRequest;
     response: AnyCommandResult | { id: number };
   };
@@ -67,16 +67,16 @@ export interface Endpoints {
    * Command results are never sent on the stream. `token` = the API token, for clients that cannot
    * send the Authorization header.
    */
-  'GET /events': {
+  "GET /events": {
     query: { since?: number; token?: string } & Record<string, string | number>;
     /** one per SSE message */ response: BridgeEvent;
   };
 
-  'GET /guild': { response: GuildSnapshot | NoGuild };
-  'GET /guild/base': { response: GuildPart<'base'> | NoGuild };
-  'GET /guild/members': { response: GuildPart<'members'> | NoGuild };
-  'GET /guild/events': { response: GuildPart<'events'> | NoGuild };
-  'GET /guild/log': { response: GuildPart<'log'> | NoGuild };
+  "GET /guild": { response: GuildSnapshot | NoGuild };
+  "GET /guild/base": { response: GuildPart<"base"> | NoGuild };
+  "GET /guild/members": { response: GuildPart<"members"> | NoGuild };
+  "GET /guild/events": { response: GuildPart<"events"> | NoGuild };
+  "GET /guild/log": { response: GuildPart<"log"> | NoGuild };
 
   /**
    * Any guild, fetched live and cached for 2 minutes: `guild` = its public numeric guild ID
@@ -88,30 +88,30 @@ export interface Endpoints {
    * Find guilds by name. The game matches whole words: "Lamy" finds "CZ-Lamy", "LamyCZ" finds
    * nothing. Results are sorted by member count; use `id` with `GET /guilds/{id}`.
    */
-  'GET /guilds': {
+  "GET /guilds": {
     query: { name: string; limit?: number };
     response: { results: GuildSearchResult[] };
   };
-  'GET /guilds/{guild}': {
+  "GET /guilds/{guild}": {
     query: { hostnum?: number; refresh?: boolean };
     response: GuildSnapshot & { hostnum: number };
   };
-  'GET /guilds/{guild}/{part}': {
+  "GET /guilds/{guild}/{part}": {
     query: { hostnum?: number; refresh?: boolean };
     response: GuildPart<keyof GuildParts> & { hostnum: number };
   };
 
   /** Poll the guild now instead of waiting for the next 60 s tick; changes arrive on the event stream. */
-  'POST /guild/refresh': { response: RefreshStatus };
+  "POST /guild/refresh": { response: RefreshStatus };
   /** Check Guild War data now; changes arrive on the event stream. */
-  'POST /guildwar/refresh': { response: RefreshStatus };
+  "POST /guildwar/refresh": { response: RefreshStatus };
 
-  'GET /guildwar': { response: GuildWarSnapshot };
-  'GET /guildwar/league': { response: GuildWarPart<'league'> };
-  'GET /guildwar/matchmaking': { response: GuildWarPart<'matchmaking'> };
-  'GET /guildwar/matches': { response: GuildWarPart<'matches'> };
-  'GET /guildwar/signups': { response: GuildWarPart<'signups'> };
-  'GET /guildwar/schedule': { response: GuildWarPart<'schedule'> };
+  "GET /guildwar": { response: GuildWarSnapshot };
+  "GET /guildwar/league": { response: GuildWarPart<"league"> };
+  "GET /guildwar/matchmaking": { response: GuildWarPart<"matchmaking"> };
+  "GET /guildwar/matches": { response: GuildWarPart<"matches"> };
+  "GET /guildwar/signups": { response: GuildWarPart<"signups"> };
+  "GET /guildwar/schedule": { response: GuildWarPart<"schedule"> };
 
   /**
    * `who`: exact player name, numeric player ID (`uid`), or a Pid (a bare Pid of a player outside
@@ -120,7 +120,7 @@ export interface Endpoints {
    * linked accounts, card. Add groups with `include` (comma-separated `PlayerInclude`), raw game
    * sections with `sections` (comma-separated `PlayerSection`, returned under `sections`).
    */
-  'GET /player/{who}': {
+  "GET /player/{who}": {
     query: {
       hostnum?: number;
       include?: string;
@@ -131,16 +131,16 @@ export interface Endpoints {
   };
   /** The player's cohort (sworn group) with its members resolved. One extra game request. */
   /** players the server shows around the bot, closest first */
-  'GET /nearby': {
+  "GET /nearby": {
     query: { radius?: number; limit?: number };
     response: NearbyPlayers;
   };
-  'GET /player/{who}/cohort': {
+  "GET /player/{who}/cohort": {
     query: { hostnum?: number; refresh?: boolean };
     response: PlayerCohort;
   };
   /** The player's mentor ties with students resolved. One extra game request. */
-  'GET /player/{who}/mentor': {
+  "GET /player/{who}/mentor": {
     query: { hostnum?: number; refresh?: boolean };
     response: PlayerMentor;
   };
@@ -193,43 +193,43 @@ export interface ClickRequest {
 // ---------------------------------------------------------------------------------------------
 
 export type CommandRequest =
-  | { cmd: 'ping'; args?: {}; timeout?: number }
-  | { cmd: 'eval'; args: { code: string }; timeout?: number }
-  | { cmd: 'perf'; args: { fps?: number; ui_only?: boolean }; timeout?: number }
-  | { cmd: 'quit'; args?: {}; timeout?: number }
+  | { cmd: "ping"; args?: {}; timeout?: number }
+  | { cmd: "eval"; args: { code: string }; timeout?: number }
+  | { cmd: "perf"; args: { fps?: number; ui_only?: boolean }; timeout?: number }
+  | { cmd: "quit"; args?: {}; timeout?: number }
   | {
-      cmd: 'guild';
-      args?: { part?: 'all' | keyof GuildParts };
+      cmd: "guild";
+      args?: { part?: "all" | keyof GuildParts };
       timeout?: number;
     }
-  | { cmd: 'guild_refresh'; args?: {}; timeout?: number }
+  | { cmd: "guild_refresh"; args?: {}; timeout?: number }
   | {
-      cmd: 'guild_search';
+      cmd: "guild_search";
       args: { name: string; limit?: number };
       timeout?: number;
     }
   | {
-      cmd: 'guild_lookup';
+      cmd: "guild_lookup";
       args: {
         guild: string;
         hostnum?: number;
-        part?: 'all' | keyof GuildParts;
+        part?: "all" | keyof GuildParts;
         refresh?: boolean;
       };
       timeout?: number;
     }
   | {
-      cmd: 'guildwar';
-      args?: { part?: 'all' | keyof GuildWarParts };
+      cmd: "guildwar";
+      args?: { part?: "all" | keyof GuildWarParts };
       timeout?: number;
     }
-  | { cmd: 'guildwar_refresh'; args?: {}; timeout?: number }
+  | { cmd: "guildwar_refresh"; args?: {}; timeout?: number }
   | {
-      cmd: 'player';
+      cmd: "player";
       args: {
         who: string;
         hostnum?: number;
-        include?: (PlayerInclude | 'cohort' | 'mentor')[];
+        include?: (PlayerInclude | "cohort" | "mentor")[];
         sections?: PlayerSection[];
         refresh?: boolean;
       };
@@ -237,55 +237,52 @@ export type CommandRequest =
     };
 
 /** Name of every command. */
-export type CommandName = CommandRequest['cmd'];
+export type CommandName = CommandRequest["cmd"];
 
 /**
  * `data` of a successful result for a given request. Follows `args.part` for `guild` / `guildwar`:
  * `CommandData<{ cmd: "guild"; args: { part: "members" } }>` is `GuildPart<"members"> | NoGuild`.
  */
-export type CommandData<R extends { cmd: CommandName; args?: unknown }> =
-  R extends { cmd: 'ping' }
-    ? 'pong'
-    : R extends { cmd: 'eval' }
-      ? unknown
-      : R extends { cmd: 'perf' }
-        ? { fps: number; ui_only: boolean }
-        : R extends { cmd: 'quit' }
-          ? { logout: boolean }
-          : R extends { cmd: 'guild_refresh' | 'guildwar_refresh' }
-            ? string
-            : R extends { cmd: 'guild_search' }
-              ? { results: GuildSearchResult[] }
-              : R extends { cmd: 'guild_lookup' }
-                ? (GuildSnapshot | GuildPart<keyof GuildParts>) & {
-                    hostnum: number;
-                  }
-                : R extends { cmd: 'player' }
-                  ? PlayerProfile
-                  : R extends { cmd: 'guild' }
+export type CommandData<R extends { cmd: CommandName; args?: unknown }> = R extends { cmd: "ping" }
+  ? "pong"
+  : R extends { cmd: "eval" }
+    ? unknown
+    : R extends { cmd: "perf" }
+      ? { fps: number; ui_only: boolean }
+      : R extends { cmd: "quit" }
+        ? { logout: boolean }
+        : R extends { cmd: "guild_refresh" | "guildwar_refresh" }
+          ? string
+          : R extends { cmd: "guild_search" }
+            ? { results: GuildSearchResult[] }
+            : R extends { cmd: "guild_lookup" }
+              ? (GuildSnapshot | GuildPart<keyof GuildParts>) & {
+                  hostnum: number;
+                }
+              : R extends { cmd: "player" }
+                ? PlayerProfile
+                : R extends { cmd: "guild" }
+                  ? R extends { args: { part: infer P } }
+                    ? (P extends keyof GuildParts ? GuildPart<P> : GuildSnapshot) | NoGuild
+                    : GuildSnapshot | NoGuild
+                  : R extends { cmd: "guildwar" }
                     ? R extends { args: { part: infer P } }
-                      ?
-                          | (P extends keyof GuildParts
-                              ? GuildPart<P>
-                              : GuildSnapshot)
-                          | NoGuild
-                      : GuildSnapshot | NoGuild
-                    : R extends { cmd: 'guildwar' }
-                      ? R extends { args: { part: infer P } }
-                        ? P extends keyof GuildWarParts
-                          ? GuildWarPart<P>
-                          : GuildWarSnapshot
+                      ? P extends keyof GuildWarParts
+                        ? GuildWarPart<P>
                         : GuildWarSnapshot
-                      : unknown;
+                      : GuildWarSnapshot
+                    : unknown;
 
 /** Result message of a command: `ok: true` carries `data`, `ok: false` carries `error`. */
 export type CommandResult<T = unknown, C extends string = string> =
-  | { ev: 'result'; id: number; cmd: C; ok: true; data: T }
-  | { ev: 'result'; id: number; cmd: C; ok: false; error: string };
+  | { ev: "result"; id: number; cmd: C; ok: true; data: T }
+  | { ev: "result"; id: number; cmd: C; ok: false; error: string };
 
 /** Result of one specific `POST /cmd` request, e.g. `CommandResultOf<{ cmd: "player"; args: { who: string } }>`. */
-export type CommandResultOf<R extends { cmd: CommandName; args?: unknown }> =
-  CommandResult<CommandData<R>, R['cmd']>;
+export type CommandResultOf<R extends { cmd: CommandName; args?: unknown }> = CommandResult<
+  CommandData<R>,
+  R["cmd"]
+>;
 
 /** Any command result, discriminated by `cmd` (then by `ok`): narrowing on `cmd` types `data`. */
 export type AnyCommandResult = {
@@ -418,35 +415,35 @@ export interface GuildPlaySlot {
 
 /** Every guild log entry type the game defines (event_id 1-27, in this order). */
 export type GuildLogKind =
-  | 'member_joined'
-  | 'member_left'
-  | 'member_kicked'
-  | 'member_approved'
-  | 'member_invited'
-  | 'rank_appointed'
-  | 'rank_removed'
-  | 'leader_transferred'
-  | 'leader_auto_transferred'
-  | 'guild_level_up'
-  | 'building_level_up'
-  | 'low_funds_warning'
-  | 'party_autostart_on'
-  | 'showdown_rescheduled'
-  | 'breaking_army_rescheduled'
-  | 'party_autostart_off'
-  | 'party_autostart_off_maintenance'
-  | 'showdown_rescheduled_maintenance'
-  | 'breaking_army_rescheduled_maintenance'
-  | 'league_qualified'
-  | 'league_placement'
-  | 'league_round_end'
-  | 'league_season_end'
-  | 'layout_applied'
-  | 'layout_cleared'
-  | 'skyward_bond_record'
-  | 'competition_first_place'
-  | 'fortune_tree_bounty'
-  | 'fortune_tree_distributed';
+  | "member_joined"
+  | "member_left"
+  | "member_kicked"
+  | "member_approved"
+  | "member_invited"
+  | "rank_appointed"
+  | "rank_removed"
+  | "leader_transferred"
+  | "leader_auto_transferred"
+  | "guild_level_up"
+  | "building_level_up"
+  | "low_funds_warning"
+  | "party_autostart_on"
+  | "showdown_rescheduled"
+  | "breaking_army_rescheduled"
+  | "party_autostart_off"
+  | "party_autostart_off_maintenance"
+  | "showdown_rescheduled_maintenance"
+  | "breaking_army_rescheduled_maintenance"
+  | "league_qualified"
+  | "league_placement"
+  | "league_round_end"
+  | "league_season_end"
+  | "layout_applied"
+  | "layout_cleared"
+  | "skyward_bond_record"
+  | "competition_first_place"
+  | "fortune_tree_bounty"
+  | "fortune_tree_distributed";
 
 export interface GuildLogEntry {
   /** log category: 1 Members, 2 Promotion, 3 Construction, 4 Events, 5 Guild War, 6 Fun Competition */
@@ -548,7 +545,7 @@ export interface GuildWarMatchmaking {
   match_found_ts?: Timestamp;
 }
 
-export type GuildWarMode = 'matchmaking' | 'league' | 'invite' | number;
+export type GuildWarMode = "matchmaking" | "league" | "invite" | number;
 
 export interface GuildWarMatch {
   /** unique match id */
@@ -656,91 +653,91 @@ export interface PlayerCardScene {
 
 export type PlayerInclude =
   /** `guild` + `guildwar`: contribution and Guild War join counts */
-  | 'guild'
+  | "guild"
   /** `pvp`: arena grade and record */
-  | 'pvp'
+  | "pvp"
   /** `appearance`: owned outfit pieces, complete sets, fashion score */
-  | 'appearance'
+  | "appearance"
   /** `scene`: the player card carousel (background, pose, outfit, players standing there) */
-  | 'scene'
+  | "scene"
   /** `outfit`: the outfit worn right now */
-  | 'outfit'
+  | "outfit"
   /** `loadout` (names resolved) + raw `build` / `equips`: skills and worn equipment; costs one more game request */
-  | 'build';
+  | "build";
 
 /**
  * Raw profile sections that carry real data for other players (everything else the game accepts
  * comes back as defaults). Any other section name is accepted too; unknown ones return nothing.
  */
 export type KnownPlayerSection =
-  | 'achievement'
-  | 'activity'
-  | 'auto_recovery'
-  | 'baiye_season_simple_statics'
-  | 'base'
-  | 'battle_pass'
-  | 'big_event'
-  | 'birthday'
-  | 'blind_box'
-  | 'boss_train'
-  | 'bp_data'
-  | 'chat'
-  | 'chiji'
-  | 'club'
-  | 'combat_plan'
-  | 'compound'
-  | 'coop_score'
-  | 'disease'
-  | 'dorm'
-  | 'dungeon'
-  | 'eden'
-  | 'face_plan'
-  | 'fashion'
-  | 'fight_shoulder'
-  | 'fishing'
-  | 'floatopia'
-  | 'friend'
-  | 'fxds'
-  | 'gameplay_trail'
-  | 'goose_simulation'
-  | 'guijiedongku'
-  | 'guise'
-  | 'head'
-  | 'hoard_profiteer'
-  | 'homeland_oneday_master'
-  | 'huiwu'
-  | 'identity'
-  | 'jieyi'
-  | 'kfc_battle'
-  | 'kongfu'
-  | 'latency_opt'
-  | 'lunjian'
-  | 'mentor'
-  | 'mojin'
-  | 'monthly_pass'
-  | 'name_card'
-  | 'newspaper'
-  | 'oversea_season_subscribe'
-  | 'palace_crime'
-  | 'pet'
-  | 'player_recommend'
-  | 'pve_competition'
-  | 'pvp_battle'
-  | 'pvp_room'
-  | 'pvp_world'
-  | 'ququs'
-  | 'recall'
-  | 'region'
-  | 'ride'
-  | 'road_sign'
-  | 'school'
-  | 'shichen'
-  | 'snowman'
-  | 'space_room'
-  | 'story_prop'
-  | 'tower_sys'
-  | 'xinfa'
-  | 'yankov';
+  | "achievement"
+  | "activity"
+  | "auto_recovery"
+  | "baiye_season_simple_statics"
+  | "base"
+  | "battle_pass"
+  | "big_event"
+  | "birthday"
+  | "blind_box"
+  | "boss_train"
+  | "bp_data"
+  | "chat"
+  | "chiji"
+  | "club"
+  | "combat_plan"
+  | "compound"
+  | "coop_score"
+  | "disease"
+  | "dorm"
+  | "dungeon"
+  | "eden"
+  | "face_plan"
+  | "fashion"
+  | "fight_shoulder"
+  | "fishing"
+  | "floatopia"
+  | "friend"
+  | "fxds"
+  | "gameplay_trail"
+  | "goose_simulation"
+  | "guijiedongku"
+  | "guise"
+  | "head"
+  | "hoard_profiteer"
+  | "homeland_oneday_master"
+  | "huiwu"
+  | "identity"
+  | "jieyi"
+  | "kfc_battle"
+  | "kongfu"
+  | "latency_opt"
+  | "lunjian"
+  | "mentor"
+  | "mojin"
+  | "monthly_pass"
+  | "name_card"
+  | "newspaper"
+  | "oversea_season_subscribe"
+  | "palace_crime"
+  | "pet"
+  | "player_recommend"
+  | "pve_competition"
+  | "pvp_battle"
+  | "pvp_room"
+  | "pvp_world"
+  | "ququs"
+  | "recall"
+  | "region"
+  | "ride"
+  | "road_sign"
+  | "school"
+  | "shichen"
+  | "snowman"
+  | "space_room"
+  | "story_prop"
+  | "tower_sys"
+  | "xinfa"
+  | "yankov";
 export type PlayerSection = KnownPlayerSection | (string & {});
 
 /** A player tied to a profile (cohort member, student). */
@@ -754,7 +751,7 @@ export interface RelatedPlayer {
   logout_ts?: Timestamp;
   /** cohort members: when they joined the group */
   join_ts?: Timestamp;
-  role?: 'student';
+  role?: "student";
 }
 
 /** Whose cohort / mentor ties these are. */
@@ -934,39 +931,34 @@ export type BridgeEvent = { seq: number } & BridgeEventBody;
 
 export type BridgeEventBody =
   | {
-      ev:
-        | 'bridge_connected'
-        | 'bridge_disconnected'
-        | 'hello'
-        | 'login_ui'
-        | 'enter_game';
+      ev: "bridge_connected" | "bridge_disconnected" | "hello" | "login_ui" | "enter_game";
     }
-  | { ev: 'bad_line'; raw: string }
-  | { ev: 'handler_error'; for: string; error: string }
-  | { ev: 'os_click'; x: number; y: number; window?: string }
-  | { ev: 'os_clicked'; x: number; y: number; window?: string }
-  | { ev: 'os_click_skipped'; window: string }
-  | { ev: 'autologin'; phase: 'authed' }
-  | { ev: 'autologin'; phase: 'confirm'; tag: string }
+  | { ev: "bad_line"; raw: string }
+  | { ev: "handler_error"; for: string; error: string }
+  | { ev: "os_click"; x: number; y: number; window?: string }
+  | { ev: "os_clicked"; x: number; y: number; window?: string }
+  | { ev: "os_click_skipped"; window: string }
+  | { ev: "autologin"; phase: "authed" }
+  | { ev: "autologin"; phase: "confirm"; tag: string }
   /** `retry`: attempt number of the login that starts over in `retry_in` s; absent when it does not retry */
   | {
-      ev: 'autologin';
-      phase: 'failed';
+      ev: "autologin";
+      phase: "failed";
       reason: string;
       retry?: number;
       retry_in?: number;
     }
   /** retries used up: the game is closed (the container restart policy relaunches it) */
-  | { ev: 'autologin'; phase: 'reboot'; reason: string }
+  | { ev: "autologin"; phase: "reboot"; reason: string }
   /** someone else is logged into the account: the bot logs in again in `relogin_in` s */
-  | { ev: 'autologin'; phase: 'yielded'; relogin_in: number }
+  | { ev: "autologin"; phase: "yielded"; relogin_in: number }
   /** offline hours began: logged out (`logout` = was in the world) and stays at the login screen */
-  | { ev: 'autologin'; phase: 'offline'; logout: boolean }
+  | { ev: "autologin"; phase: "offline"; logout: boolean }
   /** offline hours ended: logging in again */
-  | { ev: 'autologin'; phase: 'online' }
-  | { ev: 'perf'; ui_only: boolean; fps: number }
+  | { ev: "autologin"; phase: "online" }
+  | { ev: "perf"; ui_only: boolean; fps: number }
   /** a log line of the game scripts (also printed to the container log) */
-  | { ev: 'log'; line: string }
+  | { ev: "log"; line: string }
   | ChatEvent
   | GuildEvent
   | GuildWarEvent
@@ -978,7 +970,7 @@ export type NearbyEvent =
    *  default profile + guild, as GET /player/{who}?include=guild returns it) come from one lookup; absent if it failed.
    *  `own_guild` is false for players of other guilds and without a guild; filter e.g. /events?ev=player_appeared&own_guild=false */
   | {
-      ev: 'player_appeared';
+      ev: "player_appeared";
       space: number;
       initial: boolean;
       pid: string;
@@ -994,7 +986,7 @@ export type NearbyEvent =
     }
   /** out of range, logged out or moved on; `stayed_s` = seconds since it appeared; guild fields as on appearing */
   | {
-      ev: 'player_left';
+      ev: "player_left";
       space: number;
       pid: string;
       uid?: string;
@@ -1027,7 +1019,7 @@ export interface NearbyPlayers {
 }
 
 export interface ChatEvent {
-  ev: 'chat';
+  ev: "chat";
   ts: Timestamp;
   /** channel code: "world", "club_chat" (guild), "near", "team", "private_chat", "system", ... */
   channel?: string;
@@ -1066,7 +1058,7 @@ export interface ChatEvent {
 
 export type GuildEvent =
   | {
-      ev: 'guild_updated';
+      ev: "guild_updated";
       updated: Timestamp;
       name?: string;
       first: boolean;
@@ -1074,10 +1066,10 @@ export type GuildEvent =
       online_count: number;
       fund?: number;
     }
-  | { ev: 'guild_updated'; club: false }
+  | { ev: "guild_updated"; club: false }
   /** `player`: the default profile, as GET /player/{who} returns it (absent if the lookup failed) */
   | {
-      ev: 'guild_member_joined';
+      ev: "guild_member_joined";
       pid: Pid;
       uid?: Uid;
       name?: string;
@@ -1088,7 +1080,7 @@ export type GuildEvent =
     }
   /** `player`: the default profile, looked up when they left (absent if the lookup failed) */
   | {
-      ev: 'guild_member_left';
+      ev: "guild_member_left";
       pid: Pid;
       uid?: Uid;
       name?: string;
@@ -1096,7 +1088,7 @@ export type GuildEvent =
       player?: PlayerProfile;
     }
   | {
-      ev: 'guild_member_roles';
+      ev: "guild_member_roles";
       pid: Pid;
       uid?: Uid;
       name?: string;
@@ -1104,19 +1096,19 @@ export type GuildEvent =
       to: string[];
     }
   | {
-      ev: 'guild_member_online';
+      ev: "guild_member_online";
       pid: Pid;
       uid?: Uid;
       name?: string;
       online: boolean;
     }
-  | { ev: 'guild_funds'; fund?: number; delta: number; total_fund?: number }
-  | { ev: 'guild_level'; from?: number; to?: number }
+  | { ev: "guild_funds"; fund?: number; delta: number; total_fund?: number }
+  | { ev: "guild_level"; from?: number; to?: number }
   /** plain text; `notice` absent = announcement cleared */
-  | { ev: 'guild_notice'; notice?: string }
-  | ({ ev: 'guild_log' } & GuildLogEntry)
+  | { ev: "guild_notice"; notice?: string }
+  | ({ ev: "guild_log" } & GuildLogEntry)
   | {
-      ev: 'guild_play_state';
+      ev: "guild_play_state";
       type: number;
       name?: string;
       from?: number;
@@ -1125,7 +1117,7 @@ export type GuildEvent =
     }
   /** `guild_event_soon` fires 15 min before a scheduled slot, `guild_event_start` at its start */
   | {
-      ev: 'guild_event_soon' | 'guild_event_start';
+      ev: "guild_event_soon" | "guild_event_start";
       type: number;
       name?: string;
       start_ts: Timestamp;
@@ -1138,19 +1130,19 @@ export type GuildEvent =
 
 export type GuildWarEvent =
   /** the league opponent changed */
-  | ({ ev: 'guildwar_opponent' } & GuildWarOpponent)
+  | ({ ev: "guildwar_opponent" } & GuildWarOpponent)
   /** matchmaking found a match; the opponent is only known once the match is finished */
-  | { ev: 'guildwar_match_found'; ts: Timestamp }
+  | { ev: "guildwar_match_found"; ts: Timestamp }
   /** a finished match appeared in the history; `players` is our roster */
   | {
-      ev: 'guildwar_match';
+      ev: "guildwar_match";
       space_id: string;
       ts: Timestamp;
       mode: GuildWarMode;
       round?: number;
       win: boolean;
-      score: GuildWarMatch['score'];
-      enemy: GuildWarMatch['enemy'];
+      score: GuildWarMatch["score"];
+      enemy: GuildWarMatch["enemy"];
       players: GuildWarPlayer[];
       enemy_count: number;
     };

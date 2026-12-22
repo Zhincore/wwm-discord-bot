@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import type { Snowflake } from 'discord.js';
-import { eq, sql } from 'drizzle-orm';
+import { Injectable } from "@nestjs/common";
+import type { Snowflake } from "discord.js";
+import { eq, sql } from "drizzle-orm";
 
-import { DatabaseService } from '#common/database/database.service.ts';
-import { WwmService } from '#wwm/wwm.service.ts';
+import { DatabaseService } from "#common/database/database.service.ts";
+import { WwmService } from "#wwm/wwm.service.ts";
 
-import { profiles } from './profile.schema';
+import { profiles } from "./profile.schema";
 
 @Injectable()
 export class ProfileService {
@@ -17,14 +17,10 @@ export class ProfileService {
     private readonly wwm: WwmService,
     db: DatabaseService,
   ) {
-    const userId = sql.placeholder('userId');
-    const gameUid = sql.placeholder('gameUid');
+    const userId = sql.placeholder("userId");
+    const gameUid = sql.placeholder("gameUid");
 
-    this.#getProfile = db
-      .select()
-      .from(profiles)
-      .where(eq(profiles.userId, userId))
-      .prepare();
+    this.#getProfile = db.select().from(profiles).where(eq(profiles.userId, userId)).prepare();
 
     this.#setProfile = db
       .insert(profiles)
@@ -35,14 +31,11 @@ export class ProfileService {
       .onConflictDoUpdate({ target: profiles.userId, set: { gameUid } })
       .prepare();
 
-    this.#deleteProfile = db
-      .delete(profiles)
-      .where(eq(profiles.userId, userId))
-      .prepare();
+    this.#deleteProfile = db.delete(profiles).where(eq(profiles.userId, userId)).prepare();
   }
 
   probeProfile(gameUid: string) {
-    return this.wwm.fetchPlayer(gameUid, ['guild']);
+    return this.wwm.fetchPlayer(gameUid, ["guild"]);
   }
 
   getProfile(userId: Snowflake) {
@@ -51,10 +44,9 @@ export class ProfileService {
 
   async setProfile(userId: Snowflake, gameUid: string) {
     const profile = await this.probeProfile(gameUid);
-    if (!profile?.uid) throw new Error('Profile not found');
+    if (!profile?.uid) throw new Error("Profile not found");
 
-    return !!this.#setProfile.run({ userId, gameUid: profile.uid })
-      .lastInsertRowid;
+    return !!this.#setProfile.run({ userId, gameUid: profile.uid }).lastInsertRowid;
   }
 
   deleteProfile(userId: Snowflake) {

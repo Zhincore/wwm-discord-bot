@@ -1,52 +1,38 @@
-import { Inject } from '@nestjs/common';
-import { ChannelType, escapeMarkdown, TextChannel } from 'discord.js';
-import type { SlashCommandContext } from 'necord';
+import { Inject } from "@nestjs/common";
+import { ChannelType, escapeMarkdown, TextChannel } from "discord.js";
+import type { SlashCommandContext } from "necord";
 
-import {
-  DEFAULT_AVATAR,
-  GameDataService,
-} from '#game-data/game-data.service.ts';
-import type { ChatEvent } from '#wwm/proxy/wwm-api.js';
+import { DEFAULT_AVATAR, GameDataService } from "#game-data/game-data.service.ts";
+import type { ChatEvent } from "#wwm/proxy/wwm-api.js";
 
-import { BaseNotificationsNotifier, type GuildSetting } from './base';
+import { BaseNotificationsNotifier, type ForeachGuild } from "./base";
 
-export class ChatNotifier extends BaseNotificationsNotifier<'chat'> {
+export class ChatNotifier extends BaseNotificationsNotifier<"chat"> {
   @Inject()
   private readonly gameData: GameDataService;
 
-  public override getKind(): 'chat' {
-    return 'chat';
+  public override getKind(): "chat" {
+    return "chat";
   }
 
-  protected override async onEvent(
-    event: ChatEvent,
-    guilds: GuildSetting[],
-  ): Promise<void> {
+  protected override async onEvent(event: ChatEvent, foreachGuild: ForeachGuild): Promise<void> {
     const username = event.sender_name;
     const text = event.text_plain || event.text;
     if (!username || !text) return;
 
-    let avatar = this.gameData.get(
-      'avatar',
-      event.head_image_id || DEFAULT_AVATAR,
-    );
-    if (!avatar?.pic_url) avatar = this.gameData.get('avatar', DEFAULT_AVATAR);
+    let avatar = this.gameData.get("avatar", event.head_image_id || DEFAULT_AVATAR);
+    if (!avatar?.pic_url) avatar = this.gameData.get("avatar", DEFAULT_AVATAR);
 
-    for (const guild of guilds) {
+    await foreachGuild(async (guild) => {
       await this.#sendEvent(guild.channel, username, text, avatar?.pic_url);
-    }
+    });
   }
 
-  async #sendEvent(
-    channel: TextChannel,
-    username: string,
-    text: string,
-    avatarURL?: string,
-  ) {
+  async #sendEvent(channel: TextChannel, username: string, text: string, avatarURL?: string) {
     const webhooks = await channel.fetchWebhooks();
-    let wh = webhooks.find((wh) => wh.token);
+    let wh = webhooks.find((w) => w.token);
     if (!wh) {
-      wh = await channel.createWebhook({ name: 'Chat Message' });
+      wh = await channel.createWebhook({ name: "Chat Message" });
     }
 
     await wh.send({
@@ -56,15 +42,13 @@ export class ChatNotifier extends BaseNotificationsNotifier<'chat'> {
     });
   }
 
-  public override async previewEvent([
-    interaction,
-  ]: SlashCommandContext): Promise<undefined> {
+  public override async previewEvent([interaction]: SlashCommandContext): Promise<undefined> {
     if (interaction.channel?.type !== ChannelType.GuildText) return;
-    const avatar = this.gameData.get('avatar', DEFAULT_AVATAR + 1);
+    const avatar = this.gameData.get("avatar", DEFAULT_AVATAR + 1);
     await this.#sendEvent(
       interaction.channel,
-      'Karel3 [notification test]',
-      'Send porls',
+      "Karel3 [notification test]",
+      "Send porls",
       avatar?.pic_url,
     );
   }

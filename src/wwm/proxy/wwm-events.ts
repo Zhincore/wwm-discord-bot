@@ -1,18 +1,13 @@
-import { setTimeout as sleep } from 'node:timers/promises';
+import { setTimeout as sleep } from "node:timers/promises";
 
-import { events, EventStreamError } from '#common/events.js';
+import { events, EventStreamError } from "#common/events.js";
 
-import type { BridgeEvent } from './wwm-api';
+import type { BridgeEvent } from "./wwm-api";
 
-export type WwmEventName = BridgeEvent['ev'];
+export type WwmEventName = BridgeEvent["ev"];
 type All = {} & WwmEventName;
-export type WwmEventOf<E extends WwmEventName> = Extract<
-  BridgeEvent,
-  { ev: E }
->;
-export type WwmEventListener<E extends WwmEventName> = (
-  event: WwmEventOf<E>,
-) => unknown;
+export type WwmEventOf<E extends WwmEventName> = Extract<BridgeEvent, { ev: E }>;
+export type WwmEventListener<E extends WwmEventName> = (event: WwmEventOf<E>) => unknown;
 /** Server-side filter: event field -> accepted values */
 export interface WwmEventFilter<E extends WwmEventName = All> {
   ev?: readonly E[];
@@ -21,7 +16,7 @@ export interface WwmEventFilter<E extends WwmEventName = All> {
 
 type L<E extends WwmEventName> = WwmEventListener<E>;
 
-type EventLogger = Pick<Console, 'debug' | 'warn' | 'error'>;
+type EventLogger = Pick<Console, "debug" | "warn" | "error">;
 
 const BASE_DELAY = 1_000;
 const MAX_DELAY = 30_000;
@@ -47,17 +42,14 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
     this.#query = new URLSearchParams();
     for (const [field, values] of Object.entries(filter)) {
       if (!values) continue;
-      this.#query.set(field as string, values.join(','));
+      this.#query.set(field as string, values.join(","));
     }
   }
 
   /** Open the stream; no-op while already running. */
   start() {
     this.#abort = new AbortController();
-    this.#running = this.#run(
-      `${this.baseUrl}/events?${this.#query}`,
-      this.#abort.signal,
-    );
+    this.#running = this.#run(`${this.baseUrl}/events?${this.#query}`, this.#abort.signal);
   }
 
   /** Close the stream and wait for the reader to finish. */
@@ -68,10 +60,7 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
   }
 
   /** Subscribe to one event type; returns the unsubscribe function. */
-  on<E extends EnabledEvents>(
-    ev: E,
-    listener: WwmEventListener<E>,
-  ): () => void {
+  on<E extends EnabledEvents>(ev: E, listener: WwmEventListener<E>): () => void {
     let listeners = this.#listeners.get(ev) as Set<L<E>> | undefined;
     if (!listeners) {
       listeners = new Set();
@@ -99,8 +88,7 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
           token: this.token,
           lastId: this.#lastId,
           signal,
-          onInvalid: (data) =>
-            this.logger.warn(`Skipped malformed event: ${data.slice(0, 200)}`),
+          onInvalid: (data) => this.logger.warn(`Skipped malformed event: ${data.slice(0, 200)}`),
         });
         this.onStatusUpdate?.(true);
         for await (const event of stream) {
@@ -108,7 +96,7 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
           this.#lastId = String(event.seq);
           this.#dispatch(event);
         }
-        this.logger.debug('Event stream ended');
+        this.logger.debug("Event stream ended");
       } catch (error) {
         if (signal.aborted) return;
         if (error instanceof EventStreamError && !error.retriable) {
@@ -130,17 +118,12 @@ export class WwmEvents<EnabledEvents extends WwmEventName = All> {
 
   /** Listener failures, sync or async, are logged and never break the stream. */
   #dispatch(event: BridgeEvent) {
-    const listeners = [
-      ...(this.#listeners.get(event.ev) ?? []),
-      ...this.#anyListeners,
-    ];
+    const listeners = [...(this.#listeners.get(event.ev) ?? []), ...this.#anyListeners];
 
     for (const listener of listeners) {
       Promise.resolve()
         .then(() => listener(event as WwmEventOf<EnabledEvents>))
-        .catch((error) =>
-          this.logger.error(`Listener for "${event.ev}" failed`, error),
-        );
+        .catch((error) => this.logger.error(`Listener for "${event.ev}" failed`, error));
     }
   }
 }

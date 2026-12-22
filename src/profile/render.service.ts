@@ -1,19 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import { EmbedBuilder } from 'discord.js';
+import { Injectable } from "@nestjs/common";
+import { EmbedBuilder } from "discord.js";
 
-import { field, getFlagEmoji } from '#common/utils.ts';
-import {
-  DEFAULT_AVATAR,
-  GameDataService,
-} from '#game-data/game-data.service.ts';
-import type { PlayerProfile } from '#wwm/proxy/wwm-api.js';
-import { mastery } from '#wwm/utils.ts';
+import { field, getFlagEmoji } from "#common/utils.ts";
+import { DEFAULT_AVATAR, GameDataService } from "#game-data/game-data.service.ts";
+import type { PlayerProfile } from "#wwm/proxy/wwm-api.js";
+import { mastery } from "#wwm/utils.ts";
 
 const regionName = new Intl.DisplayNames(undefined, {
-  type: 'region',
+  type: "region",
 });
 const languageName = new Intl.DisplayNames(undefined, {
-  type: 'language',
+  type: "language",
 });
 
 type Profile = Partial<PlayerProfile> & { head_image_id?: number };
@@ -24,30 +21,26 @@ export class ProfileRenderService {
 
   embedProfile(player: Profile, withGuild = true) {
     const avatar = this.gameData.get(
-      'avatar',
+      "avatar",
       player.avatar_image_id || player.head_image_id || DEFAULT_AVATAR,
     );
 
-    const platform = player.platform?.split('@')[1];
+    const platform = player.platform?.split("@")[1];
 
     const fields = [
-      field('Mastery', player.mastery, (m) => mastery(m)),
+      field("Mastery", player.mastery, (m) => mastery(m)),
       field(
-        'Region',
+        "Region",
         player.region,
-        (r) => `${getFlagEmoji(r)} ${t(() => regionName.of(r)) || r || '-'}`,
+        (r) => `${getFlagEmoji(r)} ${t(() => regionName.of(r)) || r || "-"}`,
       ),
-      field(
-        'Language',
-        player.language,
-        (l) => t(() => languageName.of(l)) || l || '-',
-      ),
-      field('Platform', platform),
-      field('Guild', withGuild && player.guild?.name),
+      field("Language", player.language, (l) => t(() => languageName.of(l)) || l || "-"),
+      field("Platform", platform),
+      field("Guild", withGuild && player.guild?.name),
     ].filter((v) => v);
 
     const embed = new EmbedBuilder()
-      .setTitle(`${player.name ?? '*Unnamed???*'} [lvl. ${player.level ?? 0}]`)
+      .setTitle(`${player.name ?? "*Unnamed???*"} [lvl. ${player.level ?? 0}]`)
       .setFields(fields);
     if (avatar?.pic_url) embed.setThumbnail(avatar.pic_url);
 

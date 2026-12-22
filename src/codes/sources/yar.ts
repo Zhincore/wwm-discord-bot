@@ -1,13 +1,13 @@
-import { fetchJSON } from '#common/utils.js';
-import { CODES_YAR_API } from '#consts.js';
+import { fetchJSON } from "#common/utils.js";
+import { CODES_YAR_API } from "#consts.js";
 
-import type { CodesSource } from './source.js';
+import type { CodesSource } from "./source.js";
 
 export const fetchYarCodes: CodesSource = async (lastCursor) => {
   const data = await fetchJSON<CodesResponse>(CODES_YAR_API!);
 
   const codes = data.active.filter((c) => c.verifiedAt);
-  const latestCursor = codes[0]?.addedAt ?? lastCursor ?? '';
+  const latestCursor = codes[0]?.addedAt ?? lastCursor ?? "";
 
   // Skip first fetch
   if (!lastCursor) return { latestCursor, codes: [] };

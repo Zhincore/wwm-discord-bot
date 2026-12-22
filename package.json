@@ -1,12 +1,15 @@
 {
   "name": "wwm-discord-bot",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
   "private": true,
+  "description": "",
   "license": "UNLICENSED",
+  "author": "",
   "type": "module",
   "main": "src/main",
+  "imports": {
+    "#*": "./src/*"
+  },
   "scripts": {
     "build": "bun build --target=bun --minify-whitespace --minify-syntax --sourcemap src/main.ts --outdir dist -e class-validator -e class-transformer -e @nestjs/microservices -e @nestjs/websockets -e @nestjs/platform-socket.io -e @fastify/static -e @fastify/view",
     "deploy": "nest deploy",
@@ -24,9 +27,6 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "xss-scan": "xss-scan"
   },
-  "imports": {
-    "#*": "./src/*"
-  },
   "dependencies": {
     "@kitajs/html": "^4.2.13",
     "@necord/localization": "^5.0.0",
@@ -43,7 +43,6 @@
     "nestjs-platform-bun": "^0.1.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "sharp": "^0.35.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -60,7 +59,7 @@
     "drizzle-kit": "^1.0.0-rc.5-ab785fc",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxlint-tsgolint": "^7.1.2000",
     "source-map-support": "^0.5.21",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
