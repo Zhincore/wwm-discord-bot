@@ -3,8 +3,24 @@ import { CODES_YAR_API } from "#consts.js";
 
 import type { CodesSource } from "./source.js";
 
+const API_URL_RE = /const publicCodesUrl = "([^"]+)";/;
+async function findYarApiBecauseTheyKeepSwitchingTheURL() {
+  const html = await fetch("https://codes.yar.gg").then((r) => r.text());
+
+  API_URL_RE.lastIndex = 0;
+  const result = API_URL_RE.exec(html);
+  if (!result) return;
+  return result[1];
+}
+
 export const fetchYarCodes: CodesSource = async (lastCursor) => {
-  const data = await fetchJSON<CodesResponse>(CODES_YAR_API!);
+  let url: string | undefined;
+  try {
+    url = await findYarApiBecauseTheyKeepSwitchingTheURL();
+  } catch {}
+  url ??= CODES_YAR_API!;
+
+  const data = await fetchJSON<CodesResponse>(url);
 
   const codes = data.active.filter((c) => c.verifiedAt);
   const latestCursor = codes[0]?.addedAt ?? lastCursor ?? "";
