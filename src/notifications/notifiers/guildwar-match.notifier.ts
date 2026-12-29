@@ -43,7 +43,7 @@ export class GuildwarMatchNotifier extends BaseNotificationsNotifier<"guildwar_m
     }
 
     let scoreText = "";
-    if (event.score.new && event.score.old) {
+    if (event.score.new != null && event.score.old != null) {
       const scoreChange = (event.score.new - event.score.old).toLocaleString(undefined, {
         signDisplay: "always",
       });
@@ -52,7 +52,7 @@ export class GuildwarMatchNotifier extends BaseNotificationsNotifier<"guildwar_m
 
     const field = (name: string, player?: GWPlayerScore | GuildWarPlayer) => ({
       name,
-      value: Array.isArray(player) ? playerScore(player) : (player?.name ?? "-"),
+      value: Array.isArray(player) ? playerScore(player) : player?.name || "-",
       inline: true,
     });
 
@@ -62,7 +62,7 @@ export class GuildwarMatchNotifier extends BaseNotificationsNotifier<"guildwar_m
       .setTitle(
         `${GUILD_NAME}  ${event.players.length} vs. ${event.enemy_count}  ${event.enemy.name}`,
       )
-      .setDescription(scoreText)
+      .setDescription(scoreText || null)
       .setFields(
         field(isMatchMVP ? "Match MVP" : "Our MVP", mvp),
         field("Most damage", mostDamage),
