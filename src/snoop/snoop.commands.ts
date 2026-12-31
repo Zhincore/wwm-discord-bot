@@ -69,6 +69,9 @@ export class SnoopCommands {
 }
 
 function outfit(o?: Outfit) {
-  if (!o) return "*??*";
-  return listFormat.format(o.pieces.filter((v) => v.name).map((p) => `*${p.name}*`));
+  const pieces = o?.pieces.filter((v) => v.name);
+  if (!pieces?.length) return "*??*";
+
+  const deduped = Array.from(new Set(pieces), (p) => `*${p.name}*`);
+  return listFormat.format(deduped);
 }
